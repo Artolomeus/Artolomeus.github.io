@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spectral Surface Fitting — Andres Rocha Tapia</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+<nav>
+  <span class="nav-name">Andres Rocha Tapia</span>
+  <div class="nav-links">
+    <a href="../index.html#projects">Projects</a>
+    <a href="https://github.com/Artolomeus" target="_blank">GitHub</a>
+  </div>
+</nav>
+
+<article class="page">
+
+  <a class="back-link" href="../index.html">← Back</a>
+
+  <h1>Spectral Surface Fitting</h1>
+  <p class="subtitle">Interpolation of 2D spectral surfaces from perovskite nanocrystal experiments using Kriging, Thin Plate Splines, and Nearest Neighbour methods.</p>
+  <div class="tags">
+    <span class="tag">Python</span>
+    <span class="tag">sklearn</span>
+    <span class="tag">RBF / TPS</span>
+    <span class="tag">Kriging</span>
+    <span class="tag">K-fold CV</span>
+  </div>
+
+  <h2>Overview</h2>
+  <p>
+    Perovskite nanocrystal optical properties (emission centre, FWHM, intensity) vary continuously
+    as a function of synthesis temperature and stoichiometric ratio. Sparse experimental measurements
+    are interpolated across the full 2D parameter space using three methods — Thin Plate Splines (TPS),
+    Kriging, and Nearest Neighbour — with 5-fold cross-validation used to select optimal hyperparameters.
+  </p>
+
+  <h2>Methods</h2>
+  <ul>
+    <li><strong>TPS (Thin Plate Spline):</strong> RBF interpolation with <code>phs2</code> kernel via the <code>rbf</code> library. Hyperparameter σ optimised by K-fold CV.</li>
+    <li><strong>Kriging:</strong> Custom Gaussian process implementation — Gaussian correlation model, log-likelihood estimation, L-BFGS-B optimisation of θ, BLUP predictor.</li>
+    <li><strong>Nearest Neighbour:</strong> sklearn-based baseline.</li>
+  </ul>
+
+  <h2>Custom Kriging model</h2>
+  <div class="code-block"><pre><span class="kw">def</span> <span class="fn">GaussModel</span>(S, theta, X=np.array([]), p=<span class="nu">2</span>, predict=<span class="kw">False</span>):
+    <span class="cm">"""Compute the auto-correlation matrix R (n×n).
+    R[i,j] = exp( −Σₖ θₖ · |xᵢₖ − xⱼₖ|ᵖ )
+    When predict=True, also returns the correlation vector r
+    for a new point X to be interpolated.
+    """</span>
+    S_norm = (S - np.mean(S, <span class="nu">0</span>)) / np.std(S, <span class="nu">0</span>, ddof=<span class="nu">1</span>)
+    n = np.size(S, <span class="nu">0</span>)
+    <span class="cm"># ... build pairwise distance vectors and correlation matrix</span>
+    R_vec = np.exp(-np.sum((vectors ** p) * theta_vec, <span class="nu">1</span>))
+    R = np.tril(R_lower) + (np.tril(R_lower, -<span class="nu">1</span>)).T
+    <span class="kw">if</span> predict:
+        r = np.exp(-np.sum(h_r ** p * npmat.repmat(theta, ...), <span class="nu">1</span>))
+        <span class="kw">return</span> R, r
+    <span class="kw">return</span> R</pre></div>
+
+  <h2>Output figures</h2>
+  <div class="figure-row">
+    <figure>
+      <img src="../assets/figures/PL_CsPb_surfaces_TPS.png" alt="TPS surface fit — PL CsPb" />
+      <figcaption>Photoluminescence surface (Cs:Pb system) — TPS fit</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/figures/ABS_MBr_surfaces_KR.png" alt="Kriging surface fit — ABS MBr" />
+      <figcaption>Absorbance surface (M:Br system) — Kriging fit</figcaption>
+    </figure>
+  </div>
+
+  <h2>Source code</h2>
+  <p>
+    <a href="https://github.com/Artolomeus/data_analysis" target="_blank">github.com/Artolomeus/data_analysis →</a>
+  </p>
+
+</article>
+
+<footer>
+  <p>Andres Rocha Tapia &mdash; <a href="https://github.com/Artolomeus" target="_blank">github.com/Artolomeus</a></p>
+</footer>
+
+</body>
+</html>

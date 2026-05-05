@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer Vision &amp; Thermal Sensing — Andres Rocha Tapia</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+<nav>
+  <span class="nav-name">Andres Rocha Tapia</span>
+  <div class="nav-links">
+    <a href="../index.html#projects">Projects</a>
+    <a href="https://github.com/Artolomeus" target="_blank">GitHub</a>
+  </div>
+</nav>
+
+<article class="page">
+
+  <a class="back-link" href="../index.html">← Back</a>
+
+  <h1>Computer Vision &amp; Thermal Sensing</h1>
+  <p class="subtitle">Droplet detection in microscopy images with OpenCV, and animated thermal distribution visualisation from a 24×32 IR sensor array.</p>
+  <div class="tags">
+    <span class="tag">Python</span>
+    <span class="tag">OpenCV</span>
+    <span class="tag">imageio</span>
+    <span class="tag">matplotlib</span>
+    <span class="tag">pandas</span>
+  </div>
+
+  <h2>Droplet detection</h2>
+  <p>
+    Microfluidic droplets in microscopy images are detected using the Hough circle transform.
+    Radius bounds are derived from the image width to remain resolution-independent, and each
+    detected droplet is filled with a distinct colour from a cycling HSV colormap for visual confirmation.
+  </p>
+
+  <div class="code-block"><pre>gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+circles = cv2.HoughCircles(image=gray,
+                           method=cv2.HOUGH_GRADIENT,
+                           dp=<span class="nu">1</span>,
+                           minDist=<span class="nu">30</span>,
+                           param1=<span class="nu">50</span>,
+                           param2=<span class="nu">9</span>,
+                           minRadius=<span class="kw">int</span>(<span class="nu">0.5</span> * (width / <span class="nu">10</span>) / <span class="nu">2</span>),
+                           maxRadius=<span class="kw">int</span>(<span class="nu">1.5</span> * (width / <span class="nu">10</span>) / <span class="nu">2</span>))
+
+<span class="kw">if</span> circles <span class="kw">is not</span> <span class="kw">None</span>:
+    <span class="kw">for</span> (x, y, r) <span class="kw">in</span> circles[<span class="nu">0</span>, :]:
+        cv2.circle(output, (x, y), <span class="kw">int</span>(r * <span class="nu">0.85</span>), color, -<span class="nu">1</span>)</pre></div>
+
+  <h2>Thermal distribution animation</h2>
+  <p>
+    Temperature readings from a 24×32 IR sensor array are logged over time as CSV frames.
+    Each frame is rendered as a heatmap with a fixed colour scale, then compiled into an
+    animated GIF using <code>imageio</code> and optimised with <code>pygifsicle</code>.
+    Three rods at different temperatures (67°C, 72°C, 98°C) were measured independently.
+  </p>
+
+  <h2>Output figures</h2>
+  <div class="figure-row">
+    <figure>
+      <img src="../assets/figures/droplets.jpg" alt="Droplet detection result" />
+      <figcaption>Hough circle detection — detected droplets filled with cycling HSV colours</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/figures/rod67_gif.gif" alt="Thermal distribution animation" />
+      <figcaption>Thermal distribution animation — 67°C rod, 24×32 IR sensor array</figcaption>
+    </figure>
+  </div>
+
+  <h2>Source code</h2>
+  <p>
+    <a href="https://github.com/Artolomeus/Python-Codes" target="_blank">github.com/Artolomeus/Python-Codes →</a>
+  </p>
+
+</article>
+
+<footer>
+  <p>Andres Rocha Tapia &mdash; <a href="https://github.com/Artolomeus" target="_blank">github.com/Artolomeus</a></p>
+</footer>
+
+</body>
+</html>

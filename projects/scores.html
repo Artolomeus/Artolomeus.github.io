@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protein Binder Score Analysis — Andres Rocha Tapia</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+<nav>
+  <span class="nav-name">Andres Rocha Tapia</span>
+  <div class="nav-links">
+    <a href="../index.html#projects">Projects</a>
+    <a href="https://github.com/Artolomeus" target="_blank">GitHub</a>
+  </div>
+</nav>
+
+<article class="page">
+
+  <a class="back-link" href="../index.html">← Back</a>
+
+  <h1>Protein Binder Score Analysis</h1>
+  <p class="subtitle">Statistical analysis of AlphaFold2 prediction scores from RFDiffusion protein binder design campaigns.</p>
+  <div class="tags">
+    <span class="tag">Python</span>
+    <span class="tag">pandas</span>
+    <span class="tag">seaborn</span>
+    <span class="tag">Jupyter</span>
+    <span class="tag">RFDiffusion</span>
+    <span class="tag">AlphaFold2</span>
+  </div>
+
+  <h2>Overview</h2>
+  <p>
+    Protein binder design with RFDiffusion generates thousands of candidate structures, each scored by AlphaFold2
+    predictions. This analysis merges 16 run outputs (45,199 designs) and evaluates how design choices —
+    binder size, target protein, hotspot constraints, molecular potential, and design approach — affect
+    prediction quality scores (pLDDT, pAE, RMSD).
+  </p>
+
+  <h2>Approach</h2>
+  <ul>
+    <li>Merge and clean 16 per-run CSV score files into a unified dataframe</li>
+    <li>Parse experimental metadata (binder size, target, approach, hotspots) from filenames using regex</li>
+    <li>Filter designs by in-silico success criteria: pAE interaction &lt; 10, pLDDT total &gt; 90, binder RMSD &lt; 2 Å</li>
+    <li>Compare score distributions across design dimensions via violin plots and ridge plots</li>
+  </ul>
+
+  <h2>Filename parsing</h2>
+  <div class="code-block"><pre><span class="kw">def</span> <span class="fn">parse_from_name</span>(name: str):
+    m_range = re.search(<span class="st">r'(\d+)to(\d+)aa'</span>, name)
+    size = int(m_range.group(<span class="nu">2</span>)) <span class="kw">if</span> m_range <span class="kw">else</span> \
+           int(re.search(<span class="st">r'(\d+)aa'</span>, name).group(<span class="nu">1</span>))
+
+    target   = <span class="st">"6ocb"</span>  <span class="kw">if</span> <span class="st">"6ocb"</span>    <span class="kw">in</span> name.lower() <span class="kw">else</span> <span class="st">"p4058"</span>
+    approach = <span class="st">"inpaint"</span> <span class="kw">if</span> <span class="st">"inpaint"</span> <span class="kw">in</span> name.lower() \
+          <span class="kw">else</span> <span class="st">"HHH"</span>     <span class="kw">if</span> <span class="st">"HHH"</span>     <span class="kw">in</span> name       <span class="kw">else</span> <span class="st">"RF"</span>
+    hotspots = <span class="st">"noH"</span>    <span class="kw">if</span> <span class="st">"noH"</span>     <span class="kw">in</span> name       <span class="kw">else</span> <span class="st">"H"</span>
+
+    <span class="kw">return</span> pd.Series({<span class="st">"size"</span>: size, <span class="st">"wP"</span>: <span class="st">"wP"</span> <span class="kw">in</span> name,
+                       <span class="st">"target"</span>: target, <span class="st">"approach"</span>: approach,
+                       <span class="st">"hotspots"</span>: hotspots})</pre></div>
+
+  <h2>Output figures</h2>
+  <div class="figure-row single">
+    <figure>
+      <img src="../assets/figures/score_dist.png" alt="Score distribution composite figure" />
+      <figcaption>Composite figure: principal scatter plot (pAE vs pLDDT) with success threshold, and violin plots broken down by design dimension</figcaption>
+    </figure>
+  </div>
+  <div class="figure-row">
+    <figure>
+      <img src="../assets/figures/ridgeplot_approach.png" alt="Ridge plot by design approach" />
+      <figcaption>Score distributions by design approach</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/figures/ridgeplot_target.png" alt="Ridge plot by target" />
+      <figcaption>Score distributions by target protein</figcaption>
+    </figure>
+  </div>
+
+  <h2>Source code</h2>
+  <p>
+    <a href="https://github.com/Artolomeus/scores_RF" target="_blank">github.com/Artolomeus/scores_RF →</a>
+  </p>
+
+</article>
+
+<footer>
+  <p>Andres Rocha Tapia &mdash; <a href="https://github.com/Artolomeus" target="_blank">github.com/Artolomeus</a></p>
+</footer>
+
+</body>
+</html>

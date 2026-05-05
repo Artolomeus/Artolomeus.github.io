@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Andres Rocha Tapia</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav>
+  <span class="nav-name">Andres Rocha Tapia</span>
+  <div class="nav-links">
+    <a href="#projects">Projects</a>
+    <a href="https://github.com/Artolomeus" target="_blank">GitHub</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>Data Science &amp;<br>Scientific Computing</h1>
+  <p>Biotech research, signal processing, machine learning, and computer vision —
+     applied to real experimental data.</p>
+  <div class="hero-links">
+    <a class="btn btn-primary" href="#projects">View Projects</a>
+    <a class="btn btn-secondary" href="https://github.com/Artolomeus" target="_blank">GitHub Profile</a>
+  </div>
+</section>
+
+<section class="section" id="projects">
+  <h2 class="section-title">Projects</h2>
+  <div class="card-grid">
+
+    <a href="projects/qpcr.html" style="text-decoration:none; color:inherit;">
+      <div class="card">
+        <img class="card-img" src="assets/figures/qPCR_cal_curve.svg" alt="qPCR calibration curves" />
+        <div class="card-body">
+          <div class="card-title">qPCR Processing Pipeline</div>
+          <div class="card-desc">End-to-end pipeline for processing raw fluorescence data from a qPCR instrument into publication-ready calibration curves.</div>
+          <div class="card-tags">
+            <span class="tag">Python</span>
+            <span class="tag">pandas</span>
+            <span class="tag">scipy</span>
+            <span class="tag">seaborn</span>
+          </div>
+          <div class="card-link">View project →</div>
+        </div>
+      </div>
+    </a>
+
+    <a href="projects/scores.html" style="text-decoration:none; color:inherit;">
+      <div class="card">
+        <img class="card-img" src="assets/figures/score_dist.png" alt="RF score distributions" />
+        <div class="card-body">
+          <div class="card-title">Protein Binder Score Analysis</div>
+          <div class="card-desc">Statistical analysis of 45,000+ AlphaFold2 prediction scores from RFDiffusion protein binder design runs, with ridge plots and threshold filtering.</div>
+          <div class="card-tags">
+            <span class="tag">Python</span>
+            <span class="tag">seaborn</span>
+            <span class="tag">pandas</span>
+            <span class="tag">Jupyter</span>
+          </div>
+          <div class="card-link">View project →</div>
+        </div>
+      </div>
+    </a>
+
+    <a href="projects/surface_fit.html" style="text-decoration:none; color:inherit;">
+      <div class="card">
+        <img class="card-img" src="assets/figures/PL_CsPb_surfaces_TPS.png" alt="TPS surface fit" />
+        <div class="card-body">
+          <div class="card-title">Spectral Surface Fitting</div>
+          <div class="card-desc">Interpolation of 2D photoluminescence and absorbance surfaces from perovskite nanocrystal experiments using Kriging, Thin Plate Splines, and Nearest Neighbour methods.</div>
+          <div class="card-tags">
+            <span class="tag">Python</span>
+            <span class="tag">sklearn</span>
+            <span class="tag">Kriging</span>
+            <span class="tag">RBF</span>
+          </div>
+          <div class="card-link">View project →</div>
+        </div>
+      </div>
+    </a>
+
+    <a href="projects/droplets.html" style="text-decoration:none; color:inherit;">
+      <div class="card">
+        <img class="card-img" src="assets/figures/droplets.jpg" alt="Droplet detection" />
+        <div class="card-body">
+          <div class="card-title">Computer Vision &amp; Thermal Sensing</div>
+          <div class="card-desc">Droplet detection in microscopy images using Hough circle transform and contour analysis. Thermal distribution visualisation along heated rods as animated GIFs.</div>
+          <div class="card-tags">
+            <span class="tag">Python</span>
+            <span class="tag">OpenCV</span>
+            <span class="tag">imageio</span>
+            <span class="tag">matplotlib</span>
+          </div>
+          <div class="card-link">View project →</div>
+        </div>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<footer>
+  <p>Andres Rocha Tapia &mdash; <a href="https://github.com/Artolomeus" target="_blank">github.com/Artolomeus</a></p>
+</footer>
+
+</body>
+</html>
