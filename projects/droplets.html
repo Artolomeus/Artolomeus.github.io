@@ -4,40 +4,62 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Computer Vision &amp; Thermal Sensing — Andres Rocha Tapia</title>
+  <meta name="description" content="Droplet detection in microscopy images with OpenCV's Hough circle transform, and animated thermal distribution visualisation from a 24×32 IR sensor array." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css" />
 </head>
 <body>
+<a class="skip-link" href="#content">Skip to content</a>
 
-<nav>
-  <span class="nav-name">Andres Rocha Tapia</span>
-  <div class="nav-links">
-    <a href="../index.html#projects">Projects</a>
-    <a href="https://github.com/Artolomeus" target="_blank">GitHub</a>
+<header class="nav on-navy" data-nav>
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Andres Rocha Tapia — home">
+      <span class="nav__mark">ART</span>
+      Andres Rocha Tapia
+    </a>
+    <nav class="nav__links" data-nav-links aria-label="Primary">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#publications">Research</a>
+      <a class="nav__cta" href="../index.html#contact">Get in touch</a>
+    </nav>
+    <button class="nav__toggle" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+      <span></span>
+    </button>
   </div>
-</nav>
+</header>
 
-<article class="page">
-
-  <a class="back-link" href="../index.html">← Back</a>
-
-  <h1>Computer Vision &amp; Thermal Sensing</h1>
-  <p class="subtitle">Droplet detection in microscopy images with OpenCV, and animated thermal distribution visualisation from a 24×32 IR sensor array.</p>
-  <div class="tags">
-    <span class="tag">Python</span>
-    <span class="tag">OpenCV</span>
-    <span class="tag">imageio</span>
-    <span class="tag">matplotlib</span>
-    <span class="tag">pandas</span>
+<section class="proj-hero on-navy">
+  <div class="container">
+    <a class="proj-hero__back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
+    <div class="proj-hero__index">04 — Computer vision · Sensing</div>
+    <h1>Computer Vision &amp; Thermal Sensing</h1>
+    <p class="proj-hero__sub">
+      Droplet detection in microscopy images with OpenCV, and animated thermal-distribution
+      visualisation from a 24×32 IR sensor array.
+    </p>
+    <div class="proj-hero__tags">
+      <span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">imageio</span>
+      <span class="tag">matplotlib</span><span class="tag">pandas</span>
+    </div>
   </div>
+</section>
 
-  <h2>Droplet detection</h2>
-  <p>
-    Microfluidic droplets in microscopy images are detected using the Hough circle transform.
-    Radius bounds are derived from the image width to remain resolution-independent, and each
-    detected droplet is filled with a distinct colour from a cycling HSV colormap for visual confirmation.
-  </p>
+<main class="article" id="content">
+  <div class="container">
+    <div class="article__grid prose">
 
-  <div class="code-block"><pre>gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+      <div class="reveal">
+        <h2><span class="h-index">01</span> Droplet detection</h2>
+        <p>
+          Microfluidic droplets in microscopy images are detected using the Hough circle transform.
+          Radius bounds are derived from the image width to remain resolution-independent, and each
+          detected droplet is filled with a distinct colour from a cycling HSV colormap for visual
+          confirmation.
+        </p>
+        <div class="code-block"><pre>gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 circles = cv2.HoughCircles(image=gray,
                            method=cv2.HOUGH_GRADIENT,
                            dp=<span class="nu">1</span>,
@@ -50,37 +72,64 @@ circles = cv2.HoughCircles(image=gray,
 <span class="kw">if</span> circles <span class="kw">is not</span> <span class="kw">None</span>:
     <span class="kw">for</span> (x, y, r) <span class="kw">in</span> circles[<span class="nu">0</span>, :]:
         cv2.circle(output, (x, y), <span class="kw">int</span>(r * <span class="nu">0.85</span>), color, -<span class="nu">1</span>)</pre></div>
+      </div>
 
-  <h2>Thermal distribution animation</h2>
-  <p>
-    Temperature readings from a 24×32 IR sensor array are logged over time as CSV frames.
-    Each frame is rendered as a heatmap with a fixed colour scale, then compiled into an
-    animated GIF using <code>imageio</code> and optimised with <code>pygifsicle</code>.
-    Three rods at different temperatures (67°C, 72°C, 98°C) were measured independently.
-  </p>
+      <div class="reveal">
+        <h2><span class="h-index">02</span> Thermal distribution animation</h2>
+        <p>
+          Temperature readings from a 24×32 IR sensor array are logged over time as CSV frames.
+          Each frame is rendered as a heatmap with a fixed colour scale, then compiled into an animated
+          GIF using <code>imageio</code> and optimised with <code>pygifsicle</code>. Three rods at different
+          temperatures (67 °C, 72 °C, 98 °C) were measured independently.
+        </p>
+      </div>
 
-  <h2>Output figures</h2>
-  <div class="figure-row">
-    <figure>
-      <img src="../assets/figures/droplets.jpg" alt="Droplet detection result" />
-      <figcaption>Hough circle detection — detected droplets filled with cycling HSV colours</figcaption>
-    </figure>
-    <figure>
-      <img src="../assets/figures/rod67_gif.gif" alt="Thermal distribution animation" />
-      <figcaption>Thermal distribution animation — 67°C rod, 24×32 IR sensor array</figcaption>
-    </figure>
+      <div class="reveal">
+        <h2><span class="h-index">03</span> Output figures</h2>
+        <div class="figure-row">
+          <figure class="fig">
+            <img src="../assets/figures/droplets.jpg" alt="Droplet detection result — droplets filled with cycling HSV colours" loading="lazy" />
+            <figcaption>Hough circle detection — detected droplets filled with cycling HSV colours</figcaption>
+          </figure>
+          <figure class="fig">
+            <img src="../assets/figures/rod67_gif.gif" alt="Animated thermal distribution for a 67°C rod from a 24×32 IR sensor array" loading="lazy" />
+            <figcaption>Thermal distribution animation — 67 °C rod, 24×32 IR sensor array</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <h2><span class="h-index">04</span> Source code</h2>
+        <p>Detection and visualisation utilities are on GitHub.</p>
+        <a class="source-link" href="https://github.com/Artolomeus/Python-Codes" target="_blank" rel="noopener">
+          <span aria-hidden="true">↗</span> github.com/Artolomeus/Python-Codes
+        </a>
+      </div>
+
+    </div>
   </div>
+</main>
 
-  <h2>Source code</h2>
-  <p>
-    <a href="https://github.com/Artolomeus/Python-Codes" target="_blank">github.com/Artolomeus/Python-Codes →</a>
-  </p>
+<nav class="proj-nav" aria-label="Project navigation">
+  <div class="container proj-nav__inner">
+    <a href="surface_fit.html"><small>Previous project</small> ← Spectral Surface Fitting</a>
+    <a class="next" href="../index.html#work"><small>Back to</small> All work →</a>
+  </div>
+</nav>
 
-</article>
-
-<footer>
-  <p>Andres Rocha Tapia &mdash; <a href="https://github.com/Artolomeus" target="_blank">github.com/Artolomeus</a></p>
+<footer class="footer on-navy">
+  <div class="container footer__inner">
+    <span class="footer__name">Andres Rocha Tapia</span>
+    <nav class="footer__links" aria-label="Footer">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#contact">Contact</a>
+      <a href="https://github.com/Artolomeus" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/andres-rocha-tapia/" target="_blank" rel="noopener">LinkedIn</a>
+    </nav>
+    <p class="footer__note">© <span data-year>2026</span> Andres Rocha Tapia · Built with precision in Zurich.</p>
+  </div>
 </footer>
 
+<script src="../app.js"></script>
 </body>
 </html>

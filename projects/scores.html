@@ -4,51 +4,76 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Protein Binder Score Analysis — Andres Rocha Tapia</title>
+  <meta name="description" content="Statistical analysis of 45,199 AlphaFold2 prediction scores from RFdiffusion protein binder design campaigns — merging 16 runs, parsing metadata, and filtering by in-silico success criteria." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css" />
 </head>
 <body>
+<a class="skip-link" href="#content">Skip to content</a>
 
-<nav>
-  <span class="nav-name">Andres Rocha Tapia</span>
-  <div class="nav-links">
-    <a href="../index.html#projects">Projects</a>
-    <a href="https://github.com/Artolomeus" target="_blank">GitHub</a>
+<header class="nav on-navy" data-nav>
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Andres Rocha Tapia — home">
+      <span class="nav__mark">ART</span>
+      Andres Rocha Tapia
+    </a>
+    <nav class="nav__links" data-nav-links aria-label="Primary">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#publications">Research</a>
+      <a class="nav__cta" href="../index.html#contact">Get in touch</a>
+    </nav>
+    <button class="nav__toggle" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+      <span></span>
+    </button>
   </div>
-</nav>
+</header>
 
-<article class="page">
-
-  <a class="back-link" href="../index.html">← Back</a>
-
-  <h1>Protein Binder Score Analysis</h1>
-  <p class="subtitle">Statistical analysis of AlphaFold2 prediction scores from RFDiffusion protein binder design campaigns.</p>
-  <div class="tags">
-    <span class="tag">Python</span>
-    <span class="tag">pandas</span>
-    <span class="tag">seaborn</span>
-    <span class="tag">Jupyter</span>
-    <span class="tag">RFDiffusion</span>
-    <span class="tag">AlphaFold2</span>
+<section class="proj-hero on-navy">
+  <div class="container">
+    <a class="proj-hero__back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
+    <div class="proj-hero__index">02 — Protein design · Statistics</div>
+    <h1>Protein Binder Score Analysis</h1>
+    <p class="proj-hero__sub">
+      Statistical analysis of AlphaFold2 prediction scores from RFdiffusion protein binder design
+      campaigns — 45,199 designs across 16 runs, evaluated against in-silico success criteria.
+    </p>
+    <div class="proj-hero__tags">
+      <span class="tag">Python</span><span class="tag">pandas</span><span class="tag">seaborn</span>
+      <span class="tag">Jupyter</span><span class="tag">RFdiffusion</span><span class="tag">AlphaFold2</span>
+    </div>
   </div>
+</section>
 
-  <h2>Overview</h2>
-  <p>
-    Protein binder design with RFDiffusion generates thousands of candidate structures, each scored by AlphaFold2
-    predictions. This analysis merges 16 run outputs (45,199 designs) and evaluates how design choices —
-    binder size, target protein, hotspot constraints, molecular potential, and design approach — affect
-    prediction quality scores (pLDDT, pAE, RMSD).
-  </p>
+<main class="article" id="content">
+  <div class="container">
+    <div class="article__grid prose">
 
-  <h2>Approach</h2>
-  <ul>
-    <li>Merge and clean 16 per-run CSV score files into a unified dataframe</li>
-    <li>Parse experimental metadata (binder size, target, approach, hotspots) from filenames using regex</li>
-    <li>Filter designs by in-silico success criteria: pAE interaction &lt; 10, pLDDT total &gt; 90, binder RMSD &lt; 2 Å</li>
-    <li>Compare score distributions across design dimensions via violin plots and ridge plots</li>
-  </ul>
+      <div class="reveal">
+        <h2><span class="h-index">01</span> Overview</h2>
+        <p>
+          Protein binder design with RFdiffusion generates thousands of candidate structures, each scored
+          by AlphaFold2 predictions. This analysis merges 16 run outputs (45,199 designs) and evaluates
+          how design choices — binder size, target protein, hotspot constraints, molecular potential, and
+          design approach — affect prediction-quality scores (pLDDT, pAE, RMSD).
+        </p>
+      </div>
 
-  <h2>Filename parsing</h2>
-  <div class="code-block"><pre><span class="kw">def</span> <span class="fn">parse_from_name</span>(name: str):
+      <div class="reveal">
+        <h2><span class="h-index">02</span> Approach</h2>
+        <ul>
+          <li>Merge and clean 16 per-run CSV score files into a unified dataframe</li>
+          <li>Parse experimental metadata (binder size, target, approach, hotspots) from filenames using regex</li>
+          <li>Filter designs by in-silico success criteria: pAE interaction &lt; 10, pLDDT total &gt; 90, binder RMSD &lt; 2 Å</li>
+          <li>Compare score distributions across design dimensions via violin plots and ridge plots</li>
+        </ul>
+      </div>
+
+      <div class="reveal">
+        <h2><span class="h-index">03</span> Filename parsing</h2>
+        <div class="code-block"><pre><span class="kw">def</span> <span class="fn">parse_from_name</span>(name: str):
     m_range = re.search(<span class="st">r'(\d+)to(\d+)aa'</span>, name)
     size = int(m_range.group(<span class="nu">2</span>)) <span class="kw">if</span> m_range <span class="kw">else</span> \
            int(re.search(<span class="st">r'(\d+)aa'</span>, name).group(<span class="nu">1</span>))
@@ -61,35 +86,60 @@
     <span class="kw">return</span> pd.Series({<span class="st">"size"</span>: size, <span class="st">"wP"</span>: <span class="st">"wP"</span> <span class="kw">in</span> name,
                        <span class="st">"target"</span>: target, <span class="st">"approach"</span>: approach,
                        <span class="st">"hotspots"</span>: hotspots})</pre></div>
+      </div>
 
-  <h2>Output figures</h2>
-  <div class="figure-row single">
-    <figure>
-      <img src="../assets/figures/score_dist.png" alt="Score distribution composite figure" />
-      <figcaption>Composite figure: principal scatter plot (pAE vs pLDDT) with success threshold, and violin plots broken down by design dimension</figcaption>
-    </figure>
+      <div class="reveal">
+        <h2><span class="h-index">04</span> Output figures</h2>
+        <div class="figure-row single">
+          <figure class="fig">
+            <img src="../assets/figures/score_dist.png" alt="Composite figure: pAE vs pLDDT scatter with success threshold, and violin plots by design dimension" loading="lazy" />
+            <figcaption>Composite figure: principal scatter (pAE vs pLDDT) with success threshold, plus violin plots by design dimension</figcaption>
+          </figure>
+        </div>
+        <div class="figure-row">
+          <figure class="fig">
+            <img src="../assets/figures/ridgeplot_approach.png" alt="Ridge plot of score distributions by design approach" loading="lazy" />
+            <figcaption>Score distributions by design approach</figcaption>
+          </figure>
+          <figure class="fig">
+            <img src="../assets/figures/ridgeplot_target.png" alt="Ridge plot of score distributions by target protein" loading="lazy" />
+            <figcaption>Score distributions by target protein</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <h2><span class="h-index">05</span> Source code</h2>
+        <p>Analysis notebooks and merged score data are on GitHub.</p>
+        <a class="source-link" href="https://github.com/Artolomeus/scores_RF" target="_blank" rel="noopener">
+          <span aria-hidden="true">↗</span> github.com/Artolomeus/scores_RF
+        </a>
+      </div>
+
+    </div>
   </div>
-  <div class="figure-row">
-    <figure>
-      <img src="../assets/figures/ridgeplot_approach.png" alt="Ridge plot by design approach" />
-      <figcaption>Score distributions by design approach</figcaption>
-    </figure>
-    <figure>
-      <img src="../assets/figures/ridgeplot_target.png" alt="Ridge plot by target" />
-      <figcaption>Score distributions by target protein</figcaption>
-    </figure>
+</main>
+
+<nav class="proj-nav" aria-label="Project navigation">
+  <div class="container proj-nav__inner">
+    <a href="qpcr.html"><small>Previous project</small> ← qPCR Processing Pipeline</a>
+    <a class="next" href="surface_fit.html"><small>Next project</small> Spectral Surface Fitting →</a>
   </div>
+</nav>
 
-  <h2>Source code</h2>
-  <p>
-    <a href="https://github.com/Artolomeus/scores_RF" target="_blank">github.com/Artolomeus/scores_RF →</a>
-  </p>
-
-</article>
-
-<footer>
-  <p>Andres Rocha Tapia &mdash; <a href="https://github.com/Artolomeus" target="_blank">github.com/Artolomeus</a></p>
+<footer class="footer on-navy">
+  <div class="container footer__inner">
+    <span class="footer__name">Andres Rocha Tapia</span>
+    <nav class="footer__links" aria-label="Footer">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#contact">Contact</a>
+      <a href="https://github.com/Artolomeus" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/andres-rocha-tapia/" target="_blank" rel="noopener">LinkedIn</a>
+    </nav>
+    <p class="footer__note">© <span data-year>2026</span> Andres Rocha Tapia · Built with precision in Zurich.</p>
+  </div>
 </footer>
 
+<script src="../app.js"></script>
 </body>
 </html>

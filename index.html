@@ -3,107 +3,512 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Andres Rocha Tapia</title>
+  <title>Andres Rocha Tapia — Applied ML for Experimental Science</title>
+  <meta name="description" content="Andres Rocha Tapia — data scientist and applied ML researcher. Dr. sc. ETH Zurich. Protein design, diagnostics, and machine-learning pipelines for real experimental science. Open to Data Science / ML roles in Zurich." />
+  <meta name="author" content="Andres Rocha Tapia" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Andres Rocha Tapia — Applied ML for Experimental Science" />
+  <meta property="og:description" content="Data scientist bridging the bench, the data, and production code. Dr. sc. ETH Zurich · first-author in Chemical Science · 10× assay sensitivity gain." />
+  <meta property="og:url" content="https://artolomeus.github.io" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+<a class="skip-link" href="#work">Skip to work</a>
 
-<nav>
-  <span class="nav-name">Andres Rocha Tapia</span>
-  <div class="nav-links">
-    <a href="#projects">Projects</a>
-    <a href="https://github.com/Artolomeus" target="_blank">GitHub</a>
+<!-- ============================== NAV ============================== -->
+<header class="nav on-navy" data-nav>
+  <div class="nav__inner">
+    <a class="nav__brand" href="#top" aria-label="Andres Rocha Tapia — home">
+      <span class="nav__mark">ART</span>
+      Andres Rocha Tapia
+    </a>
+    <nav class="nav__links" id="nav-links" data-nav-links aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#experience">Experience</a>
+      <a href="#publications">Research</a>
+      <a class="nav__cta" href="#contact">Get in touch</a>
+    </nav>
+    <button class="nav__toggle" data-nav-toggle aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span>
+    </button>
   </div>
-</nav>
+</header>
 
-<section class="hero">
-  <h1>Data Science &amp;<br>Scientific Computing</h1>
-  <p>Biotech research, signal processing, machine learning, and computer vision —
-     applied to real experimental data.</p>
-  <div class="hero-links">
-    <a class="btn btn-primary" href="#projects">View Projects</a>
-    <a class="btn btn-secondary" href="https://github.com/Artolomeus" target="_blank">GitHub Profile</a>
-  </div>
-</section>
+<!-- ============================== HERO ============================== -->
+<section class="hero on-navy" id="top">
+  <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
+  <div class="hero__grid-fade" aria-hidden="true"></div>
+  <div class="hero__inner">
+    <div class="hero__copy">
+      <span class="status">
+        <span class="status__dot" aria-hidden="true"></span>
+        Zurich · open to Data / ML roles
+      </span>
 
-<section class="section" id="projects">
-  <h2 class="section-title">Projects</h2>
-  <div class="card-grid">
+      <h1>
+        Machine learning<br />
+        for <span class="accent">real</span> experimental<br />
+        science.
+      </h1>
 
-    <a href="projects/qpcr.html" style="text-decoration:none; color:inherit;">
-      <div class="card">
-        <img class="card-img" src="assets/figures/qPCR_cal_curve.svg" alt="qPCR calibration curves" />
-        <div class="card-body">
-          <div class="card-title">qPCR Processing Pipeline</div>
-          <div class="card-desc">End-to-end pipeline for processing raw fluorescence data from a qPCR instrument into publication-ready calibration curves.</div>
-          <div class="card-tags">
-            <span class="tag">Python</span>
-            <span class="tag">pandas</span>
-            <span class="tag">scipy</span>
-            <span class="tag">seaborn</span>
-          </div>
-          <div class="card-link">View project →</div>
-        </div>
+      <p class="hero__lead">
+        I build models, pipelines, and software that turn messy lab science into decisions.
+      </p>
+      <p class="hero__sub">
+        Data scientist and researcher with a doctorate in Chemical &amp; Bioengineering from ETH Zurich.
+        I move fluently between the bench, the data, and production code: from
+        <em>protein design</em> to <em>diagnostics that reach the patient</em>.
+      </p>
+
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="#contact">Get in touch <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost-navy" href="#work">View selected work</a>
       </div>
-    </a>
 
-    <a href="projects/scores.html" style="text-decoration:none; color:inherit;">
-      <div class="card">
-        <img class="card-img" src="assets/figures/score_dist.png" alt="RF score distributions" />
-        <div class="card-body">
-          <div class="card-title">Protein Binder Score Analysis</div>
-          <div class="card-desc">Statistical analysis of 45,000+ AlphaFold2 prediction scores from RFDiffusion protein binder design runs, with ridge plots and threshold filtering.</div>
-          <div class="card-tags">
-            <span class="tag">Python</span>
-            <span class="tag">seaborn</span>
-            <span class="tag">pandas</span>
-            <span class="tag">Jupyter</span>
-          </div>
-          <div class="card-link">View project →</div>
-        </div>
+      <div class="hero__meta">
+        <span><b>ETH Zurich</b> · Dr. sc. 2026</span>
+        <span><b>First author</b> · Chemical Science</span>
+        <span><b>Python</b> · scikit-learn · RFdiffusion</span>
       </div>
-    </a>
+    </div>
 
-    <a href="projects/surface_fit.html" style="text-decoration:none; color:inherit;">
-      <div class="card">
-        <img class="card-img" src="assets/figures/PL_CsPb_surfaces_TPS.png" alt="TPS surface fit" />
-        <div class="card-body">
-          <div class="card-title">Spectral Surface Fitting</div>
-          <div class="card-desc">Interpolation of 2D photoluminescence and absorbance surfaces from perovskite nanocrystal experiments using Kriging, Thin Plate Splines, and Nearest Neighbour methods.</div>
-          <div class="card-tags">
-            <span class="tag">Python</span>
-            <span class="tag">sklearn</span>
-            <span class="tag">Kriging</span>
-            <span class="tag">RBF</span>
-          </div>
-          <div class="card-link">View project →</div>
-        </div>
-      </div>
-    </a>
-
-    <a href="projects/droplets.html" style="text-decoration:none; color:inherit;">
-      <div class="card">
-        <img class="card-img" src="assets/figures/droplets.jpg" alt="Droplet detection" />
-        <div class="card-body">
-          <div class="card-title">Computer Vision &amp; Thermal Sensing</div>
-          <div class="card-desc">Droplet detection in microscopy images using Hough circle transform and contour analysis. Thermal distribution visualisation along heated rods as animated GIFs.</div>
-          <div class="card-tags">
-            <span class="tag">Python</span>
-            <span class="tag">OpenCV</span>
-            <span class="tag">imageio</span>
-            <span class="tag">matplotlib</span>
-          </div>
-          <div class="card-link">View project →</div>
-        </div>
-      </div>
-    </a>
-
+    <figure class="hero__portrait">
+      <img src="assets/profile.jpg"
+           alt="Andres Rocha Tapia, applied machine-learning scientist"
+           fetchpriority="high" decoding="async" />
+    </figure>
   </div>
 </section>
 
-<footer>
-  <p>Andres Rocha Tapia &mdash; <a href="https://github.com/Artolomeus" target="_blank">github.com/Artolomeus</a></p>
+<!-- ============================== READOUT ============================== -->
+<section class="readout on-navy" aria-label="Impact at a glance">
+  <div class="readout__grid">
+    <div class="stat">
+      <div class="stat__value"><span data-count="10" data-prefix="" data-decimals="0">10</span><span class="unit">×</span></div>
+      <div class="stat__label">assay sensitivity gain from a novel biosensor assembly</div>
+      <span class="stat__tag">Diagnostics</span>
+    </div>
+    <div class="stat">
+      <div class="stat__value">~<span data-count="50" data-decimals="0">50</span><span class="unit">%</span></div>
+      <div class="stat__label">faster protein structure generation on HPC</div>
+      <span class="stat__tag">RFdiffusion</span>
+    </div>
+    <div class="stat">
+      <div class="stat__value">&lt;<span data-count="3" data-decimals="0">3</span><span class="unit">mo</span></div>
+      <div class="stat__label">to ship a solo iOS + Android diagnostic app</div>
+      <span class="stat__tag">Flutter · CV</span>
+    </div>
+    <div class="stat">
+      <div class="stat__value"><span data-count="45" data-decimals="0">45</span><span class="unit">k+</span></div>
+      <div class="stat__label">protein designs analysed across 16 runs</div>
+      <span class="stat__tag">AlphaFold2</span>
+    </div>
+    <div class="stat">
+      <div class="stat__value"><span data-count="500" data-decimals="0">500</span><span class="unit">+</span></div>
+      <div class="stat__label">mentoring hours over 8 courses, 8 semesters</div>
+      <span class="stat__tag">Leadership</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== ABOUT ============================== -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="about">
+      <div class="about__body reveal">
+        <h2 class="section__title">A scientist who ships software.</h2>
+        <p>
+          I spent the last five years at <strong>ETH Zurich</strong> turning open-ended experimental
+          science into models, pipelines, and decisions. I led an independent, multi-year program on
+          <strong>protein-based diagnostics</strong>: engineering affinity proteins, inventing new
+          click-chemistry conjugation methods, and using machine learning to squeeze a
+          <strong>10× improvement in assay sensitivity</strong>.
+        </p>
+        <p>
+          When the work outgrew the tools I had, I built the tools. With no prior HPC or containerization
+          background, I stood up <strong>RFdiffusion end-to-end</strong> on a cluster with Docker,
+          Singularity, and SLURM, cutting structure-generation time roughly in half. Earlier, I shipped a
+          cross-platform diagnostic app (solo, in under three months) with on-device computer vision.
+        </p>
+        <p>
+          What drives me is healthcare data: building models that actually reach patients. My long-term
+          aim is to become an expert in <strong>AI-driven design of protein-based medicines</strong>,
+          with the scientific judgment to connect model output, experimental validation, and real impact.
+        </p>
+
+        <div class="about__focus" aria-label="Focus areas">
+          <span class="chip">Applied ML for science</span>
+          <span class="chip">Protein design</span>
+          <span class="chip">Diagnostics &amp; biosensors</span>
+          <span class="chip">Data pipelines</span>
+          <span class="chip">Computer vision</span>
+        </div>
+      </div>
+
+      <aside class="profile reveal" aria-label="Profile summary">
+        <dl>
+          <div class="profile__row"><dt>Based in</dt><dd>Zurich, CH</dd></div>
+          <div class="profile__row"><dt>Education</dt><dd>Dr. sc. ETH Zurich</dd></div>
+          <div class="profile__row"><dt>Field</dt><dd>Chem. &amp; Bioeng.</dd></div>
+          <div class="profile__row"><dt>Citizenship</dt><dd>Swiss / Mexican</dd></div>
+          <div class="profile__row"><dt>Status</dt><dd>Open to roles</dd></div>
+          <div class="profile__row"><dt>GitHub</dt><dd><a href="https://github.com/Artolomeus" target="_blank" rel="noopener">@Artolomeus</a></dd></div>
+        </dl>
+        <blockquote class="quote">
+          <p>He possesses a rare combination of technical excellence, creativity, and perseverance when tackling challenging problems.</p>
+          <cite><b>Monika Colombo, PhD</b><br />Group Leader, Cardiovascular Engineering &amp; Bio-Fluids, Aarhus University</cite>
+        </blockquote>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== WORK ============================== -->
+<section class="section section--alt" id="work">
+  <div class="container">
+    <div class="section__head">
+      <div class="reveal">
+        <h2 class="section__title">Data, from the bench to the figure.</h2>
+      </div>
+      <p class="section__lead reveal">
+        Four projects spanning diagnostics, protein design, materials science, and computer vision,
+        each with real code and published-grade output.
+      </p>
+    </div>
+
+    <div class="work-list">
+      <!-- featured -->
+      <article class="work work--featured reveal">
+        <div class="work__fig contain">
+          <object data="assets/figures/qPCR_cal_curve.svg" type="image/svg+xml" aria-label="qPCR calibration curves with log-linear fit"></object>
+        </div>
+        <div class="work__body">
+          <div class="work__index">01 — Diagnostics · Signal processing</div>
+          <h3 class="work__title"><a href="projects/qpcr.html">qPCR Processing Pipeline</a></h3>
+          <p class="work__desc">
+            An end-to-end pipeline that turns raw fluorescence exports from a qPCR instrument into
+            publication-ready calibration curves: ROX normalisation, sigmoid baseline correction,
+            CT/RFU extraction, and robust log-linear fitting.
+          </p>
+          <div class="work__tags">
+            <span class="tag">Python</span><span class="tag">pandas</span>
+            <span class="tag">scipy</span><span class="tag">sigmoid fitting</span>
+          </div>
+          <span class="work__more">Read the case study →</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="work-grid">
+      <article class="work reveal" data-stagger>
+        <div class="work__fig">
+          <img src="assets/figures/score_dist.png" alt="Composite figure of AlphaFold2 score distributions with success thresholds" loading="lazy" />
+        </div>
+        <div class="work__body">
+          <div class="work__index">02 — Protein design · Statistics</div>
+          <h3 class="work__title"><a href="projects/scores.html">Protein Binder Score Analysis</a></h3>
+          <p class="work__desc">
+            Statistical analysis of 45,199 AlphaFold2 prediction scores from RFdiffusion binder-design
+            campaigns: merging 16 runs, parsing metadata, and filtering by in-silico success criteria.
+          </p>
+          <div class="work__tags">
+            <span class="tag">seaborn</span><span class="tag">RFdiffusion</span><span class="tag">AlphaFold2</span>
+          </div>
+          <span class="work__more">Read the case study →</span>
+        </div>
+      </article>
+
+      <article class="work reveal" data-stagger>
+        <div class="work__fig">
+          <img src="assets/figures/PL_CsPb_surfaces_TPS.png" alt="Interpolated 2D photoluminescence spectral surfaces from perovskite experiments" loading="lazy" />
+        </div>
+        <div class="work__body">
+          <div class="work__index">03 — Materials science · Interpolation</div>
+          <h3 class="work__title"><a href="projects/surface_fit.html">Spectral Surface Fitting</a></h3>
+          <p class="work__desc">
+            Interpolating sparse perovskite nanocrystal measurements across a full 2D parameter space
+            with Thin Plate Splines, a custom Kriging Gaussian process, and K-fold cross-validation.
+          </p>
+          <div class="work__tags">
+            <span class="tag">sklearn</span><span class="tag">Kriging</span><span class="tag">RBF / TPS</span>
+          </div>
+          <span class="work__more">Read the case study →</span>
+        </div>
+      </article>
+
+      <article class="work reveal" data-stagger>
+        <div class="work__fig">
+          <img src="assets/figures/droplets.jpg" alt="Microfluidic droplets detected by Hough circle transform" loading="lazy" />
+        </div>
+        <div class="work__body">
+          <div class="work__index">04 — Computer vision · Sensing</div>
+          <h3 class="work__title"><a href="projects/droplets.html">Computer Vision &amp; Thermal Sensing</a></h3>
+          <p class="work__desc">
+            Droplet detection in microscopy images with the Hough circle transform, plus animated thermal
+            distributions rendered from a 24×32 IR sensor array.
+          </p>
+          <div class="work__tags">
+            <span class="tag">OpenCV</span><span class="tag">imageio</span><span class="tag">matplotlib</span>
+          </div>
+          <span class="work__more">Read the case study →</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== EXPERIENCE ============================== -->
+<section class="section" id="experience">
+  <div class="container">
+    <div class="section__head">
+      <div class="reveal">
+        <h2 class="section__title">Where I've done the work.</h2>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="tl reveal" data-stagger>
+        <div class="tl__date">Oct 2021 – Apr 2026</div>
+        <div class="tl__role">Research Assistant, Data Science &amp; Protein Engineering</div>
+        <div class="tl__org">ETH Zurich · deMello Microfluidics Group <span class="type">(full-time)</span></div>
+        <p class="tl__desc">
+          Owned an independent, multi-year research program on protein-based biosensors for infectious-disease
+          diagnostics. Delivered a <b>10× assay-sensitivity gain</b>, implemented <b>RFdiffusion on HPC</b>
+          from scratch, built data pipelines behind two publications, and mentored across 8 courses.
+        </p>
+      </div>
+
+      <div class="tl reveal" data-stagger>
+        <div class="tl__date">Apr 2021 – Oct 2021</div>
+        <div class="tl__role">Mobile Application Developer, Computer Vision</div>
+        <div class="tl__org">ETH Zurich · DaVinci Consortium <span class="type">(part-time)</span></div>
+        <p class="tl__desc">
+          Sole builder of a companion diagnostic app for point-of-care lateral-flow testing. Shipped to
+          <b>iOS and Android in under three months</b> with an on-device CV pipeline processing up to
+          12 tests simultaneously in real time.
+        </p>
+      </div>
+
+      <div class="tl reveal" data-stagger>
+        <div class="tl__date">Jun 2020 – Aug 2020</div>
+        <div class="tl__role">Data Scientist</div>
+        <div class="tl__org">ETH Zurich · deMello Microfluidics Group <span class="type">(research rotation)</span></div>
+        <p class="tl__desc">
+          Built a Python ML pipeline that generated next-best reaction configurations for perovskite synthesis
+          using supervised learning and non-linear optimization, identifying Pareto frontiers.
+          <b>Later adopted by PhD researchers</b> in the group.
+        </p>
+      </div>
+
+      <div class="tl reveal" data-stagger>
+        <div class="tl__date">Jun 2016 – Aug 2016</div>
+        <div class="tl__role">Data Analyst, Quality Assurance</div>
+        <div class="tl__org">Nestlé PTC Konolfingen <span class="type">(internship)</span></div>
+        <p class="tl__desc">
+          Analysed QA data from infant-formula production and turned raw lab outputs into
+          <b>dashboards used by QA and production staff</b>, an early bridge from experimental science to data.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== EDUCATION ============================== -->
+<section class="section section--alt section--tight" id="education">
+  <div class="container">
+    <div class="section__head">
+      <div class="reveal">
+        <h2 class="section__title">Trained across chemistry, biology &amp; ML.</h2>
+      </div>
+    </div>
+    <div class="edu-grid">
+      <div class="edu reveal" data-stagger>
+        <div class="edu__deg">Dr. sc. ETH Zurich</div>
+        <div class="edu__field">Chemical &amp; Bioengineering: protein-based biosensors for diagnostics</div>
+        <div class="edu__meta">2021–2026</div>
+      </div>
+      <div class="edu reveal" data-stagger>
+        <div class="edu__deg">M.Sc. ETH Zurich</div>
+        <div class="edu__field">Chemical &amp; Bioengineering: ML, statistics &amp; systems biology</div>
+        <div class="edu__meta">2019–2021</div>
+      </div>
+      <div class="edu reveal" data-stagger>
+        <div class="edu__deg">B.Sc. EPFL</div>
+        <div class="edu__field">Chemistry &amp; Chemical Engineering · ERASMUS, U. of Edinburgh</div>
+        <div class="edu__meta">2016–2019</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PUBLICATIONS ============================== -->
+<section class="section" id="publications">
+  <div class="container">
+    <div class="section__head">
+      <div class="reveal">
+        <h2 class="section__title">Peer-reviewed publications.</h2>
+      </div>
+    </div>
+
+    <div class="pubs">
+      <article class="pub reveal" data-stagger>
+        <div class="pub__year">2024</div>
+        <div>
+          <h3 class="pub__title">
+            Site-directed conjugation of single-stranded DNA to affinity proteins:
+            quantifying the importance of conjugation strategy
+          </h3>
+          <p class="pub__venue"><span class="pub__badge">First author</span> &nbsp; <em>Chemical Science</em> 15, 8982–8992</p>
+        </div>
+        <a class="pub__link" href="https://pubs.rsc.org/en/content/articlelanding/2024/sc/d4sc01838a" target="_blank" rel="noopener">DOI →</a>
+      </article>
+
+      <article class="pub reveal" data-stagger>
+        <div class="pub__year">2023</div>
+        <div>
+          <h3 class="pub__title">
+            Real-time, smartphone-based processing of lateral flow assays for early failure detection
+            and rapid testing workflows
+          </h3>
+          <p class="pub__venue"><span class="pub__badge">Co-author</span> &nbsp; <em>Sensors &amp; Diagnostics</em> 2, 100–110</p>
+        </div>
+        <a class="pub__link" href="https://pubs.rsc.org/en/content/articlelanding/2023/sd/d2sd00197g" target="_blank" rel="noopener">DOI →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SKILLS ============================== -->
+<section class="section section--alt" id="skills">
+  <div class="container">
+    <div class="section__head">
+      <div class="reveal">
+        <h2 class="section__title">What I build with.</h2>
+      </div>
+    </div>
+
+    <div class="skills">
+      <div class="skillset reveal" data-stagger>
+        <div class="skillset__label">Languages <span class="n">/04</span></div>
+        <div class="skillset__tags">
+          <span>Python</span><span>Bash</span><span>SQL / SQLite</span><span>C++</span>
+        </div>
+      </div>
+      <div class="skillset reveal" data-stagger>
+        <div class="skillset__label">ML &amp; Data Science <span class="n">/07</span></div>
+        <div class="skillset__tags">
+          <span>scikit-learn</span><span>pandas</span><span>NumPy</span>
+          <span>non-linear optimization</span><span>design of experiments</span>
+          <span>statistics</span><span>computer vision</span>
+        </div>
+      </div>
+      <div class="skillset reveal" data-stagger>
+        <div class="skillset__label">Science AI <span class="n">/03</span></div>
+        <div class="skillset__tags">
+          <span>RFdiffusion</span><span>AlphaFold</span><span>Biopython</span>
+        </div>
+      </div>
+      <div class="skillset reveal" data-stagger>
+        <div class="skillset__label">Infra &amp; DevOps <span class="n">/05</span></div>
+        <div class="skillset__tags">
+          <span>HPC + SLURM</span><span>Docker</span><span>Singularity</span><span>Git</span><span>reproducible pipelines</span>
+        </div>
+      </div>
+      <div class="skillset reveal" data-stagger>
+        <div class="skillset__label">Tools &amp; Workflow <span class="n">/05</span></div>
+        <div class="skillset__tags">
+          <span>Jupyter</span><span>Matplotlib / seaborn</span><span>Benchling</span><span>VS Code</span><span>Claude Code / LLM assistants</span>
+        </div>
+      </div>
+      <div class="skillset reveal" data-stagger>
+        <div class="skillset__label">Languages spoken <span class="n">/04</span></div>
+        <div class="skillset__tags">
+          <span>Spanish (native)</span><span>English (native)</span><span>German</span><span>French</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== RECOGNITION ============================== -->
+<section class="section section--tight" id="recognition">
+  <div class="container">
+    <div class="recog">
+      <div class="recog__col reveal" data-stagger>
+        <h3>Leadership</h3>
+        <ul class="recog__list">
+          <li><b>President</b>, Student Association of Chemists (VAC), ETH Zurich · 2024–25</li>
+          <li>Institute Representative &amp; Associate Board Member, VAC · 2022–24</li>
+          <li>Led technical direction of an independent research program</li>
+        </ul>
+      </div>
+      <div class="recog__col reveal" data-stagger>
+        <h3>Mentoring</h3>
+        <ul class="recog__list">
+          <li><b>500+ hours</b> supervising undergraduate &amp; graduate students</li>
+          <li>Taught across <b>8 courses over 8 semesters</b></li>
+          <li>Cross-functional coordination across biology, chemistry &amp; data</li>
+        </ul>
+      </div>
+      <div class="recog__col reveal" data-stagger>
+        <h3>Recognition &amp; certs</h3>
+        <ul class="recog__list">
+          <li>ERASMUS exchange · University of Edinburgh</li>
+          <li>Foundations of Data Science certification</li>
+          <li>DELF (French) &amp; TELC (German) certifications</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CONTACT ============================== -->
+<section class="section contact on-navy" id="contact">
+  <div class="container">
+    <div class="contact__inner reveal">
+      <h2>Let's build something that <span class="accent">reaches the patient.</span></h2>
+      <p>
+        I'm open to Data Science, ML/AI Engineer, and research-lead roles in Zurich and nearby,
+        and open to relocation. If you're working on data with real-world scientific or health impact,
+        I'd love to hear from you.
+      </p>
+      <div class="contact__actions">
+        <a class="btn btn--primary" href="mailto:andresrochatapia@icloud.com">Email me <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost-navy" href="https://www.linkedin.com/in/andres-rocha-tapia/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+      <div class="contact__meta">
+        <button type="button" class="contact__copy" data-copy-email="andresrochatapia@icloud.com" title="Copy email address">
+          <b aria-hidden="true">✉</b>
+          <span data-copy-label aria-live="polite">andresrochatapia@icloud.com</span>
+        </button>
+        <span><b>◎</b> Zurich, Switzerland</span>
+        <span><b>⌘</b> github.com/Artolomeus</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FOOTER ============================== -->
+<footer class="footer on-navy">
+  <div class="container footer__inner">
+    <span class="footer__name">Andres Rocha Tapia</span>
+    <nav class="footer__links" aria-label="Footer">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#publications">Research</a>
+      <a href="https://github.com/Artolomeus" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/andres-rocha-tapia/" target="_blank" rel="noopener">LinkedIn</a>
+    </nav>
+    <p class="footer__note">© <span data-year>2026</span> Andres Rocha Tapia · Built with precision in Zurich.</p>
+  </div>
 </footer>
 
+<script src="app.js"></script>
 </body>
 </html>

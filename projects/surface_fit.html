@@ -4,49 +4,75 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Spectral Surface Fitting — Andres Rocha Tapia</title>
+  <meta name="description" content="Interpolating sparse perovskite nanocrystal spectral measurements across a 2D parameter space using Thin Plate Splines, a custom Kriging Gaussian process, and K-fold cross-validation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css" />
 </head>
 <body>
+<a class="skip-link" href="#content">Skip to content</a>
 
-<nav>
-  <span class="nav-name">Andres Rocha Tapia</span>
-  <div class="nav-links">
-    <a href="../index.html#projects">Projects</a>
-    <a href="https://github.com/Artolomeus" target="_blank">GitHub</a>
+<header class="nav on-navy" data-nav>
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Andres Rocha Tapia — home">
+      <span class="nav__mark">ART</span>
+      Andres Rocha Tapia
+    </a>
+    <nav class="nav__links" data-nav-links aria-label="Primary">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#publications">Research</a>
+      <a class="nav__cta" href="../index.html#contact">Get in touch</a>
+    </nav>
+    <button class="nav__toggle" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+      <span></span>
+    </button>
   </div>
-</nav>
+</header>
 
-<article class="page">
-
-  <a class="back-link" href="../index.html">← Back</a>
-
-  <h1>Spectral Surface Fitting</h1>
-  <p class="subtitle">Interpolation of 2D spectral surfaces from perovskite nanocrystal experiments using Kriging, Thin Plate Splines, and Nearest Neighbour methods.</p>
-  <div class="tags">
-    <span class="tag">Python</span>
-    <span class="tag">sklearn</span>
-    <span class="tag">RBF / TPS</span>
-    <span class="tag">Kriging</span>
-    <span class="tag">K-fold CV</span>
+<section class="proj-hero on-navy">
+  <div class="container">
+    <a class="proj-hero__back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
+    <div class="proj-hero__index">03 — Materials science · Interpolation</div>
+    <h1>Spectral Surface Fitting</h1>
+    <p class="proj-hero__sub">
+      Interpolation of 2D spectral surfaces from perovskite nanocrystal experiments using Kriging,
+      Thin Plate Splines, and Nearest Neighbour methods, with cross-validated hyperparameters.
+    </p>
+    <div class="proj-hero__tags">
+      <span class="tag">Python</span><span class="tag">sklearn</span><span class="tag">RBF / TPS</span>
+      <span class="tag">Kriging</span><span class="tag">K-fold CV</span>
+    </div>
   </div>
+</section>
 
-  <h2>Overview</h2>
-  <p>
-    Perovskite nanocrystal optical properties (emission centre, FWHM, intensity) vary continuously
-    as a function of synthesis temperature and stoichiometric ratio. Sparse experimental measurements
-    are interpolated across the full 2D parameter space using three methods — Thin Plate Splines (TPS),
-    Kriging, and Nearest Neighbour — with 5-fold cross-validation used to select optimal hyperparameters.
-  </p>
+<main class="article" id="content">
+  <div class="container">
+    <div class="article__grid prose">
 
-  <h2>Methods</h2>
-  <ul>
-    <li><strong>TPS (Thin Plate Spline):</strong> RBF interpolation with <code>phs2</code> kernel via the <code>rbf</code> library. Hyperparameter σ optimised by K-fold CV.</li>
-    <li><strong>Kriging:</strong> Custom Gaussian process implementation — Gaussian correlation model, log-likelihood estimation, L-BFGS-B optimisation of θ, BLUP predictor.</li>
-    <li><strong>Nearest Neighbour:</strong> sklearn-based baseline.</li>
-  </ul>
+      <div class="reveal">
+        <h2><span class="h-index">01</span> Overview</h2>
+        <p>
+          Perovskite nanocrystal optical properties (emission centre, FWHM, intensity) vary continuously
+          as a function of synthesis temperature and stoichiometric ratio. Sparse experimental measurements
+          are interpolated across the full 2D parameter space using three methods — Thin Plate Splines (TPS),
+          Kriging, and Nearest Neighbour — with 5-fold cross-validation used to select optimal hyperparameters.
+        </p>
+      </div>
 
-  <h2>Custom Kriging model</h2>
-  <div class="code-block"><pre><span class="kw">def</span> <span class="fn">GaussModel</span>(S, theta, X=np.array([]), p=<span class="nu">2</span>, predict=<span class="kw">False</span>):
+      <div class="reveal">
+        <h2><span class="h-index">02</span> Methods</h2>
+        <ul>
+          <li><strong>TPS (Thin Plate Spline):</strong> RBF interpolation with a <code>phs2</code> kernel via the <code>rbf</code> library; σ optimised by K-fold CV.</li>
+          <li><strong>Kriging:</strong> custom Gaussian process — Gaussian correlation model, log-likelihood estimation, L-BFGS-B optimisation of θ, BLUP predictor.</li>
+          <li><strong>Nearest Neighbour:</strong> an sklearn-based baseline for comparison.</li>
+        </ul>
+      </div>
+
+      <div class="reveal">
+        <h2><span class="h-index">03</span> Custom Kriging model</h2>
+        <div class="code-block"><pre><span class="kw">def</span> <span class="fn">GaussModel</span>(S, theta, X=np.array([]), p=<span class="nu">2</span>, predict=<span class="kw">False</span>):
     <span class="cm">"""Compute the auto-correlation matrix R (n×n).
     R[i,j] = exp( −Σₖ θₖ · |xᵢₖ − xⱼₖ|ᵖ )
     When predict=True, also returns the correlation vector r
@@ -61,29 +87,54 @@
         r = np.exp(-np.sum(h_r ** p * npmat.repmat(theta, ...), <span class="nu">1</span>))
         <span class="kw">return</span> R, r
     <span class="kw">return</span> R</pre></div>
+      </div>
 
-  <h2>Output figures</h2>
-  <div class="figure-row">
-    <figure>
-      <img src="../assets/figures/PL_CsPb_surfaces_TPS.png" alt="TPS surface fit — PL CsPb" />
-      <figcaption>Photoluminescence surface (Cs:Pb system) — TPS fit</figcaption>
-    </figure>
-    <figure>
-      <img src="../assets/figures/ABS_MBr_surfaces_KR.png" alt="Kriging surface fit — ABS MBr" />
-      <figcaption>Absorbance surface (M:Br system) — Kriging fit</figcaption>
-    </figure>
+      <div class="reveal">
+        <h2><span class="h-index">04</span> Output figures</h2>
+        <div class="figure-row">
+          <figure class="fig">
+            <img src="../assets/figures/PL_CsPb_surfaces_TPS.png" alt="Photoluminescence surface for the Cs:Pb system, TPS fit" loading="lazy" />
+            <figcaption>Photoluminescence surface (Cs:Pb system) — TPS fit</figcaption>
+          </figure>
+          <figure class="fig">
+            <img src="../assets/figures/ABS_MBr_surfaces_KR.png" alt="Absorbance surface for the M:Br system, Kriging fit" loading="lazy" />
+            <figcaption>Absorbance surface (M:Br system) — Kriging fit</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <h2><span class="h-index">05</span> Source code</h2>
+        <p>Interpolation methods and analysis scripts are on GitHub.</p>
+        <a class="source-link" href="https://github.com/Artolomeus/data_analysis" target="_blank" rel="noopener">
+          <span aria-hidden="true">↗</span> github.com/Artolomeus/data_analysis
+        </a>
+      </div>
+
+    </div>
   </div>
+</main>
 
-  <h2>Source code</h2>
-  <p>
-    <a href="https://github.com/Artolomeus/data_analysis" target="_blank">github.com/Artolomeus/data_analysis →</a>
-  </p>
+<nav class="proj-nav" aria-label="Project navigation">
+  <div class="container proj-nav__inner">
+    <a href="scores.html"><small>Previous project</small> ← Protein Binder Score Analysis</a>
+    <a class="next" href="droplets.html"><small>Next project</small> Computer Vision &amp; Thermal Sensing →</a>
+  </div>
+</nav>
 
-</article>
-
-<footer>
-  <p>Andres Rocha Tapia &mdash; <a href="https://github.com/Artolomeus" target="_blank">github.com/Artolomeus</a></p>
+<footer class="footer on-navy">
+  <div class="container footer__inner">
+    <span class="footer__name">Andres Rocha Tapia</span>
+    <nav class="footer__links" aria-label="Footer">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#contact">Contact</a>
+      <a href="https://github.com/Artolomeus" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/andres-rocha-tapia/" target="_blank" rel="noopener">LinkedIn</a>
+    </nav>
+    <p class="footer__note">© <span data-year>2026</span> Andres Rocha Tapia · Built with precision in Zurich.</p>
+  </div>
 </footer>
 
+<script src="../app.js"></script>
 </body>
 </html>

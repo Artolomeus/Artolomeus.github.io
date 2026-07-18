@@ -4,60 +4,88 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>qPCR Processing Pipeline — Andres Rocha Tapia</title>
+  <meta name="description" content="An end-to-end Python pipeline turning raw qPCR fluorescence exports into publication-ready calibration curves: ROX normalisation, sigmoid baseline correction, CT/RFU extraction, and log-linear fitting." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css" />
 </head>
 <body>
+<a class="skip-link" href="#content">Skip to content</a>
 
-<nav>
-  <span class="nav-name">Andres Rocha Tapia</span>
-  <div class="nav-links">
-    <a href="../index.html#projects">Projects</a>
-    <a href="https://github.com/Artolomeus" target="_blank">GitHub</a>
+<header class="nav on-navy" data-nav>
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Andres Rocha Tapia — home">
+      <span class="nav__mark">ART</span>
+      Andres Rocha Tapia
+    </a>
+    <nav class="nav__links" data-nav-links aria-label="Primary">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#publications">Research</a>
+      <a class="nav__cta" href="../index.html#contact">Get in touch</a>
+    </nav>
+    <button class="nav__toggle" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+      <span></span>
+    </button>
   </div>
-</nav>
+</header>
 
-<article class="page">
-
-  <a class="back-link" href="../index.html">← Back</a>
-
-  <h1>qPCR Processing Pipeline</h1>
-  <p class="subtitle">Automated processing of raw fluorescence data from a qPCR instrument into calibration curves.</p>
-  <div class="tags">
-    <span class="tag">Python</span>
-    <span class="tag">pandas</span>
-    <span class="tag">scipy</span>
-    <span class="tag">seaborn</span>
-    <span class="tag">sigmoid fitting</span>
+<section class="proj-hero on-navy">
+  <div class="container">
+    <a class="proj-hero__back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
+    <div class="proj-hero__index">01 — Diagnostics · Signal processing</div>
+    <h1>qPCR Processing Pipeline</h1>
+    <p class="proj-hero__sub">
+      Automated processing of raw fluorescence data from a qPCR instrument into publication-ready
+      calibration curves — normalisation, baseline correction, CT/RFU extraction, and robust fitting.
+    </p>
+    <div class="proj-hero__tags">
+      <span class="tag">Python</span><span class="tag">pandas</span><span class="tag">scipy</span>
+      <span class="tag">seaborn</span><span class="tag">sigmoid fitting</span>
+    </div>
   </div>
+</section>
 
-  <h2>Overview</h2>
-  <p>
-    In proximity ligation assays (PLA), protein concentration is encoded in the CT value of a qPCR amplification curve.
-    This pipeline takes raw <code>.xls</code> exports from the qPCR instrument and fully automates the path to
-    calibration curves: normalisation, baseline correction, CT/RFU extraction, and log-linear fitting.
-  </p>
+<main class="article" id="content">
+  <div class="container">
+    <div class="article__grid prose">
 
-  <h2>Pipeline</h2>
-  <div class="pipeline">
-    <span class="pipeline-step">XLS export</span>
-    <span class="pipeline-arrow">→</span>
-    <span class="pipeline-step">ROX normalisation</span>
-    <span class="pipeline-arrow">→</span>
-    <span class="pipeline-step">Baseline correction</span>
-    <span class="pipeline-arrow">→</span>
-    <span class="pipeline-step">CT &amp; RFU extraction</span>
-    <span class="pipeline-arrow">→</span>
-    <span class="pipeline-step">Calibration curves</span>
-  </div>
-  <p style="margin-top:0.75rem;">
-    Raw SYBR fluorescence is first normalised by the ROX passive reference channel to remove well-to-well variation.
-    Each amplification curve is then baseline-corrected by fitting a four-parameter sigmoid and subtracting the lower
-    asymptote. CT values are extracted as the cycle at which a given fluorescence threshold is crossed; RFU values
-    are extracted at fixed cycle numbers. Both metrics are used to build calibration curves against known analyte concentrations.
-  </p>
+      <div class="reveal">
+        <h2><span class="h-index">01</span> Overview</h2>
+        <p>
+          In proximity ligation assays (PLA), protein concentration is encoded in the CT value of a qPCR
+          amplification curve. This pipeline takes raw <code>.xls</code> exports from the qPCR instrument
+          and fully automates the path to calibration curves: normalisation, baseline correction,
+          CT/RFU extraction, and log-linear fitting.
+        </p>
+      </div>
 
-  <h2>Core: sigmoid model &amp; baseline correction</h2>
-  <div class="code-block"><pre><span class="kw">def</span> <span class="fn">prism_sigmoid_w_slope</span>(x, B, C, D, E):
+      <div class="reveal">
+        <h2><span class="h-index">02</span> Pipeline</h2>
+        <div class="pipeline">
+          <span class="pipeline__step">XLS export</span>
+          <span class="pipeline__arrow" aria-hidden="true">→</span>
+          <span class="pipeline__step">ROX normalisation</span>
+          <span class="pipeline__arrow" aria-hidden="true">→</span>
+          <span class="pipeline__step">Baseline correction</span>
+          <span class="pipeline__arrow" aria-hidden="true">→</span>
+          <span class="pipeline__step">CT &amp; RFU extraction</span>
+          <span class="pipeline__arrow" aria-hidden="true">→</span>
+          <span class="pipeline__step">Calibration curves</span>
+        </div>
+        <p>
+          Raw SYBR fluorescence is first normalised by the ROX passive reference channel to remove
+          well-to-well variation. Each amplification curve is then baseline-corrected by fitting a
+          four-parameter sigmoid and subtracting the lower asymptote. CT values are extracted as the cycle
+          at which a given fluorescence threshold is crossed; RFU values are extracted at fixed cycle
+          numbers. Both metrics build calibration curves against known analyte concentrations.
+        </p>
+      </div>
+
+      <div class="reveal">
+        <h2><span class="h-index">03</span> Core: sigmoid model &amp; baseline correction</h2>
+        <div class="code-block"><pre><span class="kw">def</span> <span class="fn">prism_sigmoid_w_slope</span>(x, B, C, D, E):
     <span class="cm"># 4-parameter sigmoid: slope B, lower asymptote C,</span>
     <span class="cm"># upper asymptote D, inflection point E</span>
     x = np.array(x, dtype=complex)
@@ -79,29 +107,54 @@
     y_corrected = yData - y_fit[<span class="nu">0</span>]   <span class="cm"># subtract lower asymptote</span>
     y_corrected[y_corrected &lt; <span class="nu">0</span>] = <span class="nu">0</span>
     <span class="kw">return</span> np.array([]), y_corrected, popt</pre></div>
+      </div>
 
-  <h2>Output figures</h2>
-  <div class="figure-row">
-    <figure>
-      <object data="../assets/figures/qPCR_cal_curve.svg" type="image/svg+xml"></object>
-      <figcaption>CT and ΔCT calibration curves with robust log-linear fit and R² annotation</figcaption>
-    </figure>
-    <figure>
-      <object data="../assets/figures/calCurves_comparison.svg" type="image/svg+xml"></object>
-      <figcaption>Calibration curve comparison across RFU and ΔCT extraction methods</figcaption>
-    </figure>
+      <div class="reveal">
+        <h2><span class="h-index">04</span> Output figures</h2>
+        <div class="figure-row">
+          <figure class="fig">
+            <object data="../assets/figures/qPCR_cal_curve.svg" type="image/svg+xml" aria-label="CT and delta-CT calibration curves with robust log-linear fit"></object>
+            <figcaption>CT and ΔCT calibration curves with robust log-linear fit and R² annotation</figcaption>
+          </figure>
+          <figure class="fig">
+            <object data="../assets/figures/calCurves_comparison.svg" type="image/svg+xml" aria-label="Calibration curve comparison across extraction methods"></object>
+            <figcaption>Calibration curve comparison across RFU and ΔCT extraction methods</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <h2><span class="h-index">05</span> Source code</h2>
+        <p>The full pipeline, plotting utilities, and example data live on GitHub.</p>
+        <a class="source-link" href="https://github.com/Artolomeus/qPCR_processing_scripts" target="_blank" rel="noopener">
+          <span aria-hidden="true">↗</span> github.com/Artolomeus/qPCR_processing_scripts
+        </a>
+      </div>
+
+    </div>
   </div>
+</main>
 
-  <h2>Source code</h2>
-  <p>
-    <a href="https://github.com/Artolomeus/qPCR_processing_scripts" target="_blank">github.com/Artolomeus/qPCR_processing_scripts →</a>
-  </p>
+<nav class="proj-nav" aria-label="Project navigation">
+  <div class="container proj-nav__inner">
+    <a href="../index.html#work"><small>Back to</small> All work</a>
+    <a class="next" href="scores.html"><small>Next project</small> Protein Binder Score Analysis →</a>
+  </div>
+</nav>
 
-</article>
-
-<footer>
-  <p>Andres Rocha Tapia &mdash; <a href="https://github.com/Artolomeus" target="_blank">github.com/Artolomeus</a></p>
+<footer class="footer on-navy">
+  <div class="container footer__inner">
+    <span class="footer__name">Andres Rocha Tapia</span>
+    <nav class="footer__links" aria-label="Footer">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#contact">Contact</a>
+      <a href="https://github.com/Artolomeus" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/andres-rocha-tapia/" target="_blank" rel="noopener">LinkedIn</a>
+    </nav>
+    <p class="footer__note">© <span data-year>2026</span> Andres Rocha Tapia · Built with precision in Zurich.</p>
+  </div>
 </footer>
 
+<script src="../app.js"></script>
 </body>
 </html>
