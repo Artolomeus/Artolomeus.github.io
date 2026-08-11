@@ -74,7 +74,15 @@
 
   /* --------------------------------------------------------- reveals */
   var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
-  function revealEl(el) { el.classList.add('is-in'); }
+  function revealEl(el) {
+    el.classList.add('is-in');
+    // Drop the compositor hint once the entrance has played, so we don't
+    // leave dozens of elements permanently promoted to their own layer.
+    el.addEventListener('transitionend', function te() {
+      el.style.willChange = 'auto';
+      el.removeEventListener('transitionend', te);
+    });
+  }
   if (reduceMotion || !('IntersectionObserver' in window)) {
     reveals.forEach(revealEl);
   } else {
@@ -347,6 +355,34 @@
         legacyCopy();
       }
     });
+  }
+
+  /* ------------------------- project switch deep-link (droplets page) */
+  // The OpenCV/Thermal switch is pure-CSS so it works with no JS. When JS is
+  // present we sync it to the URL hash so a specific project is shareable and
+  // survives a refresh (e.g. .../droplets.html#thermal).
+  var projectRadios = Array.prototype.slice.call(
+    document.querySelectorAll('.project-tabs__radio')
+  );
+  if (projectRadios.length) {
+    var viewToRadio = {};
+    projectRadios.forEach(function (r) {
+      viewToRadio[r.id.replace('project-step-', '')] = r;
+      r.addEventListener('change', function () {
+        if (r.checked) {
+          var view = r.id.replace('project-step-', '');
+          history.replaceState(null, '', '#' + view);
+        }
+      });
+    });
+    function applyProjectHash() {
+      var view = (location.hash || '').replace(/^#/, '');
+      if (viewToRadio[view] && !viewToRadio[view].checked) {
+        viewToRadio[view].checked = true;
+      }
+    }
+    applyProjectHash();
+    window.addEventListener('hashchange', applyProjectHash);
   }
 
   /* ------------------------------------------------------ footer year */
