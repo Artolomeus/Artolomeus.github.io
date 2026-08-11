@@ -51,15 +51,66 @@
   <div class="container">
     <div class="article__grid prose">
 
+      <input type="radio" name="project-step" id="project-step-cv" class="project-tabs__radio" checked>
+      <input type="radio" name="project-step" id="project-step-thermal" class="project-tabs__radio">
+      <div class="project-tabs__bar">
+        <label for="project-step-cv">OpenCV</label>
+        <label for="project-step-thermal">Thermal</label>
+      </div>
+
       <div class="reveal">
-        <h2><span class="h-index">01</span> Droplet detection</h2>
-        <p>
-          Microfluidic droplets in microscopy images are detected using the Hough circle transform.
-          Radius bounds are derived from the image width to remain resolution-independent, and each
-          detected droplet is filled with a distinct colour from a cycling HSV colormap for visual
-          confirmation.
+        <h2><span class="h-index">01</span> Summary</h2>
+        <p data-project="cv">
+          Microfluidic droplets in microscopy images are located with the Hough circle transform, radius
+          bounds derived from image width to stay resolution-independent. Each detected droplet is filled
+          with a distinct colour from a cycling HSV colormap for visual confirmation.
         </p>
-        <div class="code-block"><pre>gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        <p data-project="thermal">
+          Temperature readings from a 24×32 IR sensor array are logged over time as CSV frames, rendered
+          as heatmaps on a fixed colour scale, then compiled into an animated GIF with <code>imageio</code>
+          and optimised with <code>pygifsicle</code>. Three rods at different temperatures (67 °C, 72 °C,
+          98 °C) were measured independently.
+        </p>
+      </div>
+
+      <div class="reveal">
+        <h2><span class="h-index">02</span> Pipeline</h2>
+        <div data-project="cv">
+          <div class="pipeline">
+            <span class="pipeline__step">Microscopy image</span>
+            <span class="pipeline__arrow" aria-hidden="true">→</span>
+            <span class="pipeline__step">Grayscale conversion</span>
+            <span class="pipeline__arrow" aria-hidden="true">→</span>
+            <span class="pipeline__step">Hough circle transform</span>
+            <span class="pipeline__arrow" aria-hidden="true">→</span>
+            <span class="pipeline__step">Colour-filled output</span>
+          </div>
+          <p>
+            Each microscopy frame is converted to grayscale, the Hough transform locates circular
+            boundaries, then every detected droplet is filled with a distinct colour from a cycling HSV
+            colormap for visual confirmation.
+          </p>
+        </div>
+        <div data-project="thermal">
+          <div class="pipeline">
+            <span class="pipeline__step">IR array CSV frames</span>
+            <span class="pipeline__arrow" aria-hidden="true">→</span>
+            <span class="pipeline__step">Heatmap render</span>
+            <span class="pipeline__arrow" aria-hidden="true">→</span>
+            <span class="pipeline__step">GIF compilation</span>
+            <span class="pipeline__arrow" aria-hidden="true">→</span>
+            <span class="pipeline__step">pygifsicle optimisation</span>
+          </div>
+          <p>
+            Each logged IR frame is rendered as a heatmap on a fixed colour scale, the sequence is
+            stitched into a GIF with <code>imageio</code>, then shrunk with <code>pygifsicle</code>.
+          </p>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <h2><span class="h-index">03</span> Core</h2>
+        <div class="code-block" data-project="cv"><pre>gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 circles = cv2.HoughCircles(image=gray,
                            method=cv2.HOUGH_GRADIENT,
                            dp=<span class="nu">1</span>,
@@ -72,26 +123,30 @@ circles = cv2.HoughCircles(image=gray,
 <span class="kw">if</span> circles <span class="kw">is not</span> <span class="kw">None</span>:
     <span class="kw">for</span> (x, y, r) <span class="kw">in</span> circles[<span class="nu">0</span>, :]:
         cv2.circle(output, (x, y), <span class="kw">int</span>(r * <span class="nu">0.85</span>), color, -<span class="nu">1</span>)</pre></div>
+        <div class="code-block" data-project="thermal"><pre><span class="kw">for</span> frame_path <span class="kw">in</span> sorted(csv_dir.glob(<span class="st">'*.csv'</span>)):
+    frame = pd.read_csv(frame_path, header=<span class="kw">None</span>).to_numpy().reshape(<span class="nu">24</span>, <span class="nu">32</span>)
+
+    fig, ax = plt.subplots(figsize=(<span class="nu">4</span>, <span class="nu">3</span>))
+    ax.imshow(frame, cmap=<span class="st">'inferno'</span>, vmin=vmin, vmax=vmax)  <span class="cm"># fixed scale across frames</span>
+    ax.axis(<span class="st">'off'</span>)
+    fig.savefig(png_path, bbox_inches=<span class="st">'tight'</span>, dpi=<span class="nu">120</span>)
+    plt.close(fig)
+
+<span class="kw">with</span> imageio.get_writer(gif_path, mode=<span class="st">'I'</span>, duration=<span class="nu">0.1</span>) <span class="kw">as</span> writer:
+    <span class="kw">for</span> png_path <span class="kw">in</span> sorted(frame_dir.glob(<span class="st">'*.png'</span>)):
+        writer.append_data(imageio.imread(png_path))
+
+pygifsicle.optimize(gif_path)  <span class="cm"># shrink file size, lossless</span></pre></div>
       </div>
 
       <div class="reveal">
-        <h2><span class="h-index">02</span> Thermal distribution animation</h2>
-        <p>
-          Temperature readings from a 24×32 IR sensor array are logged over time as CSV frames.
-          Each frame is rendered as a heatmap with a fixed colour scale, then compiled into an animated
-          GIF using <code>imageio</code> and optimised with <code>pygifsicle</code>. Three rods at different
-          temperatures (67 °C, 72 °C, 98 °C) were measured independently.
-        </p>
-      </div>
-
-      <div class="reveal">
-        <h2><span class="h-index">03</span> Output figures</h2>
+        <h2><span class="h-index">04</span> Output figures</h2>
         <div class="figure-row">
-          <figure class="fig">
+          <figure class="fig" data-project="cv">
             <img src="../assets/figures/droplets.jpg" alt="Droplet detection result — droplets filled with cycling HSV colours" loading="lazy" />
             <figcaption>Hough circle detection — detected droplets filled with cycling HSV colours</figcaption>
           </figure>
-          <figure class="fig">
+          <figure class="fig" data-project="thermal">
             <img src="../assets/figures/rod67_gif.gif" alt="Animated thermal distribution for a 67°C rod from a 24×32 IR sensor array" loading="lazy" />
             <figcaption>Thermal distribution animation — 67 °C rod, 24×32 IR sensor array</figcaption>
           </figure>
@@ -99,7 +154,7 @@ circles = cv2.HoughCircles(image=gray,
       </div>
 
       <div class="reveal">
-        <h2><span class="h-index">04</span> Source code</h2>
+        <h2><span class="h-index">05</span> Source code</h2>
         <p>Detection and visualisation utilities are on GitHub.</p>
         <a class="source-link" href="https://github.com/Artolomeus/Python-Codes" target="_blank" rel="noopener">
           <span aria-hidden="true">↗</span> github.com/Artolomeus/Python-Codes
@@ -131,5 +186,8 @@ circles = cv2.HoughCircles(image=gray,
 </footer>
 
 <script src="../app.js"></script>
+<!-- impeccable-live-start -->
+<script src="http://localhost:8400/live.js"></script>
+<!-- impeccable-live-end -->
 </body>
 </html>
