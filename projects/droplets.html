@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Computer Vision &amp; Thermal Sensing — Andres Rocha Tapia</title>
-  <meta name="description" content="Droplet detection in microscopy images with OpenCV's Hough circle transform, and animated thermal distribution visualisation from a 24×32 IR sensor array." />
+  <title>Data Streams &amp; Instrument I/O — Andres Rocha Tapia</title>
+  <meta name="description" content="Smaller, self-contained projects centred on instrument I/O: droplet detection in microscopy frames with OpenCV's Hough transform, and animated thermal fields from a 24×32 IR sensor array." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -34,11 +34,11 @@
 <section class="proj-hero on-navy">
   <div class="container">
     <a class="proj-hero__back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
-    <div class="proj-hero__index">04 — Computer vision · Sensing</div>
-    <h1>Computer Vision &amp; Thermal Sensing</h1>
+    <div class="proj-hero__index">04 — Data streams · Instrument I/O</div>
+    <h1>Data Streams &amp; Instrument I/O</h1>
     <p class="proj-hero__sub">
-      Droplet detection in microscopy images with OpenCV, and animated thermal-distribution
-      visualisation from a 24×32 IR sensor array.
+      Smaller, self-contained projects centred on instrument I/O: turning raw sensor and image
+      output into something legible.
     </p>
     <div class="proj-hero__tags">
       <span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">imageio</span>
@@ -53,9 +53,26 @@
 
       <input type="radio" name="project-step" id="project-step-cv" class="project-tabs__radio" checked>
       <input type="radio" name="project-step" id="project-step-thermal" class="project-tabs__radio">
-      <div class="project-tabs__bar">
-        <label for="project-step-cv">OpenCV</label>
-        <label for="project-step-thermal">Thermal</label>
+      <h2 class="project-switch__heading"><span class="h-index">00</span> Choose a project</h2>
+      <div class="project-tabs__bar" role="group" aria-label="Select project to view">
+        <label for="project-step-cv">
+          <span class="project-switch__thumb">
+            <img src="../assets/figures/thumb_cv.jpg" alt="" aria-hidden="true" width="72" height="72" loading="lazy" />
+          </span>
+          <span class="project-switch__text">
+            <span class="project-switch__name">OpenCV Droplets</span>
+            <span class="project-switch__meta">Microscopy · Hough transform</span>
+          </span>
+        </label>
+        <label for="project-step-thermal">
+          <span class="project-switch__thumb">
+            <img src="../assets/figures/thumb_thermal.jpg" alt="" aria-hidden="true" width="72" height="72" loading="lazy" />
+          </span>
+          <span class="project-switch__text">
+            <span class="project-switch__name">Thermal Sensing</span>
+            <span class="project-switch__meta">IR array · animated heatmap</span>
+          </span>
+        </label>
       </div>
 
       <div class="reveal">
@@ -86,9 +103,10 @@
             <span class="pipeline__step">Colour-filled output</span>
           </div>
           <p>
-            Each microscopy frame is converted to grayscale, the Hough transform locates circular
-            boundaries, then every detected droplet is filled with a distinct colour from a cycling HSV
-            colormap for visual confirmation.
+            Radius bounds are set to 0.5–1.5× of <code>width/20</code> so detection scales with the
+            image rather than assuming a fixed droplet size, and <code>param2</code> is kept low to
+            catch faint circular edges. Confirmed circles are drawn at 85 % radius so the fill sits
+            cleanly inside each droplet.
           </p>
         </div>
         <div data-project="thermal">
@@ -110,7 +128,7 @@
 
       <div class="reveal">
         <h2><span class="h-index">03</span> Core</h2>
-        <div class="code-block" data-project="cv"><pre>gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        <div class="code-block" data-project="cv" role="region" aria-label="OpenCV droplet-detection code" tabindex="0"><pre>gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 circles = cv2.HoughCircles(image=gray,
                            method=cv2.HOUGH_GRADIENT,
                            dp=<span class="nu">1</span>,
@@ -123,7 +141,7 @@ circles = cv2.HoughCircles(image=gray,
 <span class="kw">if</span> circles <span class="kw">is not</span> <span class="kw">None</span>:
     <span class="kw">for</span> (x, y, r) <span class="kw">in</span> circles[<span class="nu">0</span>, :]:
         cv2.circle(output, (x, y), <span class="kw">int</span>(r * <span class="nu">0.85</span>), color, -<span class="nu">1</span>)</pre></div>
-        <div class="code-block" data-project="thermal"><pre><span class="kw">for</span> frame_path <span class="kw">in</span> sorted(csv_dir.glob(<span class="st">'*.csv'</span>)):
+        <div class="code-block" data-project="thermal" role="region" aria-label="Thermal heatmap-rendering code" tabindex="0"><pre><span class="kw">for</span> frame_path <span class="kw">in</span> sorted(csv_dir.glob(<span class="st">'*.csv'</span>)):
     frame = pd.read_csv(frame_path, header=<span class="kw">None</span>).to_numpy().reshape(<span class="nu">24</span>, <span class="nu">32</span>)
 
     fig, ax = plt.subplots(figsize=(<span class="nu">4</span>, <span class="nu">3</span>))
@@ -141,7 +159,7 @@ pygifsicle.optimize(gif_path)  <span class="cm"># shrink file size, lossless</sp
 
       <div class="reveal">
         <h2><span class="h-index">04</span> Output figures</h2>
-        <div class="figure-row">
+        <div class="figure-row single">
           <figure class="fig" data-project="cv">
             <img src="../assets/figures/droplets.jpg" alt="Droplet detection result — droplets filled with cycling HSV colours" loading="lazy" />
             <figcaption>Hough circle detection — detected droplets filled with cycling HSV colours</figcaption>
@@ -186,8 +204,5 @@ pygifsicle.optimize(gif_path)  <span class="cm"># shrink file size, lossless</sp
 </footer>
 
 <script src="../app.js"></script>
-<!-- impeccable-live-start -->
-<script src="http://localhost:8400/live.js"></script>
-<!-- impeccable-live-end -->
 </body>
 </html>

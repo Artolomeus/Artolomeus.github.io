@@ -17,6 +17,8 @@
   --signal:        #057dcd;   /* CV primary   */
   --signal-bright: #43b0f1;   /* CV secondary */
   --signal-ink:    #075a92;   /* accessible accent text on light */
+  --signal-fill:   #0a70b6;   /* filled action bg, white text ≥5:1 (buttons, selected) */
+  --signal-fill-hover: #095f9c;
   --ice:           #e8eef1;   /* CV light     */
 
   /* — light body — */
@@ -241,8 +243,8 @@ img, svg, object, canvas { display: block; max-width: 100%; }
 .btn .arrow { transition: transform .2s var(--ease-out); }
 .btn:hover .arrow { transform: translateX(3px); }
 
-.btn--primary { background: #0a70b6; color: #fff; box-shadow: 0 6px 18px rgba(5,125,205,.32); }
-.btn--primary:hover { background: #095f9c; box-shadow: 0 10px 26px rgba(5,125,205,.4); }
+.btn--primary { background: var(--signal-fill); color: #fff; box-shadow: 0 6px 18px rgba(5,125,205,.32); }
+.btn--primary:hover { background: var(--signal-fill-hover); box-shadow: 0 10px 26px rgba(5,125,205,.4); }
 
 .btn--ghost-navy { color: #fff; border-color: rgba(232,238,241,.4); background: rgba(232,238,241,.04); }
 .btn--ghost-navy:hover { border-color: var(--signal-bright); background: rgba(67,176,241,.12); }
@@ -892,7 +894,7 @@ img, svg, object, canvas { display: block; max-width: 100%; }
   color: var(--ink); padding: .5rem .85rem; border-radius: var(--radius);
 }
 .pipeline__step:first-child { border-color: var(--signal); color: var(--signal-ink); }
-.pipeline__step:last-child { background: var(--signal); border-color: var(--signal); color: #fff; }
+.pipeline__step:last-child { background: var(--signal-fill); border-color: var(--signal-fill); color: #fff; }
 .pipeline__arrow { color: var(--signal); font-size: 1rem; }
 
 .code-block {
@@ -911,7 +913,7 @@ img, svg, object, canvas { display: block; max-width: 100%; }
 .code-block .kw { color: #c9a0ff; }
 .code-block .fn { color: var(--signal-bright); }
 .code-block .st { color: #9fe6a0; }
-.code-block .cm { color: #6f83a0; font-style: italic; }
+.code-block .cm { color: #8194ad; font-style: italic; }
 .code-block .nu { color: #ffb47a; }
 
 .core-tabs__radio { position: absolute; opacity: 0; pointer-events: none; }
@@ -948,24 +950,74 @@ img, svg, object, canvas { display: block; max-width: 100%; }
   border-color: var(--signal); color: var(--signal-ink); background: var(--surface-alt);
 }
 
-.project-tabs__radio { position: absolute; opacity: 0; pointer-events: none; }
+/* Project-wide switch. This page documents two separate projects, so each
+   option is a preview CARD carrying that project's real output — a stark
+   monochrome droplet field vs a colour heatmap — so the two read as
+   unmistakably different worlds, not one segmented pill. The chosen card
+   lifts and brightens while the other dims back. Structurally distinct from
+   the mono step-pills (.core-tabs) that move WITHIN a single project. */
+.project-tabs__radio { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+/* Lead heading for the switch — same NN-index style as section headings,
+   but sits tight at the top (no rule/top margin) so it doesn't float in space. */
+.prose .project-switch__heading { margin-top: 0; padding-top: 0; border-top: none; }
 .project-tabs__bar {
-  display: flex; flex-wrap: wrap; gap: .6rem;
+  display: flex; flex-wrap: wrap; gap: .9rem;
   margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
 }
 .project-tabs__bar label {
-  font-family: var(--font-sans); font-size: .95rem; font-weight: 700;
-  padding: .75rem 1.4rem; border-radius: var(--radius);
-  border: 1px solid var(--border); color: var(--ink-soft); cursor: pointer;
-  transition: border-color .2s var(--ease-out), color .2s, background-color .2s, transform .18s var(--ease-out);
+  flex: 1 1 240px;
+  display: flex; align-items: center; gap: 1rem;
+  padding: .7rem;
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color .25s var(--ease-out), box-shadow .3s var(--ease-out), transform .25s var(--ease-out);
 }
-.project-tabs__bar label:hover { border-color: var(--signal); color: var(--signal-ink); transform: translateY(-1px); }
+.project-tabs__bar label:hover { border-color: var(--signal); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.project-switch__thumb {
+  flex: 0 0 auto; width: 72px; height: 72px;
+  border-radius: 11px; overflow: hidden; background: var(--navy-900);
+}
+.project-switch__thumb img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  filter: saturate(.7) brightness(.8);
+  transition: filter .35s var(--ease-out), transform .5s var(--ease-out);
+}
+.project-tabs__bar label:hover .project-switch__thumb img { transform: scale(1.07); }
+.project-switch__text { display: flex; flex-direction: column; gap: .22rem; min-width: 0; }
+.project-switch__name {
+  font-family: var(--font-sans); font-weight: 800; font-size: 1.08rem;
+  letter-spacing: -.01em; color: var(--ink);
+}
+.project-switch__meta {
+  font-family: var(--font-mono); font-size: .76rem; line-height: 1.35;
+  letter-spacing: .02em; color: var(--ink-soft);
+}
 .prose [data-project] { display: none; }
 #project-step-cv:checked ~ .reveal [data-project="cv"],
 #project-step-thermal:checked ~ .reveal [data-project="thermal"] { display: block; }
+/* selected project — the card lifts, gains a signal ring, and its thumbnail
+   comes up to full brightness (the "chosen" tell + the moment that answers the
+   too-similar/too-stiff read) */
 #project-step-cv:checked ~ .project-tabs__bar label[for="project-step-cv"],
 #project-step-thermal:checked ~ .project-tabs__bar label[for="project-step-thermal"] {
-  background: var(--signal); border-color: var(--signal); color: #fff;
+  border-color: var(--signal-fill);
+  box-shadow: 0 0 0 2px var(--signal-fill), var(--shadow-md);
+}
+#project-step-cv:checked ~ .project-tabs__bar label[for="project-step-cv"] .project-switch__thumb img,
+#project-step-thermal:checked ~ .project-tabs__bar label[for="project-step-thermal"] .project-switch__thumb img {
+  filter: saturate(1.05) brightness(1);
+}
+/* keyboard focus — radios are visually hidden, so surface the ring on the label */
+#project-step-cv:focus-visible ~ .project-tabs__bar label[for="project-step-cv"],
+#project-step-thermal:focus-visible ~ .project-tabs__bar label[for="project-step-thermal"] {
+  outline: 2px solid var(--signal); outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-tabs__bar label,
+  .project-switch__thumb img { transition: none; }
+  .project-tabs__bar label:hover { transform: none; }
+  .project-tabs__bar label:hover .project-switch__thumb img { transform: none; }
 }
 
 .figure-row {
@@ -1029,7 +1081,7 @@ figure.fig figcaption {
 .js .reveal.is-in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .reveal { opacity: 1 !important; transform: none !important; transition: none; }
+  .js .reveal { opacity: 1 !important; transform: none !important; transition: none; will-change: auto; }
   .status__dot { animation: none; }
   .btn:hover, .work:hover, .source-link:hover, .skillset__tags span:hover { transform: none; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
