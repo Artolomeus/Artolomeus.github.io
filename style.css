@@ -914,6 +914,60 @@ img, svg, object, canvas { display: block; max-width: 100%; }
 .code-block .cm { color: #6f83a0; font-style: italic; }
 .code-block .nu { color: #ffb47a; }
 
+.core-tabs__radio { position: absolute; opacity: 0; pointer-events: none; }
+.core-tabs__bar { display: flex; gap: .4rem; margin-top: 1rem; flex-wrap: wrap; }
+.core-tabs__bar label {
+  font-family: var(--font-mono); font-size: .8rem; font-weight: 600;
+  padding: .5rem 1rem; border-radius: var(--radius);
+  border: 1px solid var(--border); color: var(--ink-soft); cursor: pointer;
+  transition: border-color .2s var(--ease-out), color .2s, background-color .2s;
+}
+.core-tabs__panel { display: none; margin-top: 0; }
+#core-step-etl:checked ~ .core-tabs__panels .core-tabs__panel[data-step="etl"],
+#core-step-clean:checked ~ .core-tabs__panels .core-tabs__panel[data-step="clean"],
+#core-step-fit:checked ~ .core-tabs__panels .core-tabs__panel[data-step="fit"],
+#core-step-plot:checked ~ .core-tabs__panels .core-tabs__panel[data-step="plot"],
+#score-step-merge:checked ~ .core-tabs__panels .core-tabs__panel[data-step="merge"],
+#score-step-parse:checked ~ .core-tabs__panels .core-tabs__panel[data-step="parse"],
+#score-step-filter:checked ~ .core-tabs__panels .core-tabs__panel[data-step="filter"],
+#score-step-plot:checked ~ .core-tabs__panels .core-tabs__panel[data-step="plot"],
+#surf-step-tps:checked ~ .core-tabs__panels .core-tabs__panel[data-step="tps"],
+#surf-step-kriging:checked ~ .core-tabs__panels .core-tabs__panel[data-step="kriging"],
+#surf-step-nn:checked ~ .core-tabs__panels .core-tabs__panel[data-step="nn"] { display: block; }
+#core-step-etl:checked ~ .core-tabs__bar label[for="core-step-etl"],
+#core-step-clean:checked ~ .core-tabs__bar label[for="core-step-clean"],
+#core-step-fit:checked ~ .core-tabs__bar label[for="core-step-fit"],
+#core-step-plot:checked ~ .core-tabs__bar label[for="core-step-plot"],
+#score-step-merge:checked ~ .core-tabs__bar label[for="score-step-merge"],
+#score-step-parse:checked ~ .core-tabs__bar label[for="score-step-parse"],
+#score-step-filter:checked ~ .core-tabs__bar label[for="score-step-filter"],
+#score-step-plot:checked ~ .core-tabs__bar label[for="score-step-plot"],
+#surf-step-tps:checked ~ .core-tabs__bar label[for="surf-step-tps"],
+#surf-step-kriging:checked ~ .core-tabs__bar label[for="surf-step-kriging"],
+#surf-step-nn:checked ~ .core-tabs__bar label[for="surf-step-nn"] {
+  border-color: var(--signal); color: var(--signal-ink); background: var(--surface-alt);
+}
+
+.project-tabs__radio { position: absolute; opacity: 0; pointer-events: none; }
+.project-tabs__bar {
+  display: flex; flex-wrap: wrap; gap: .6rem;
+  margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
+}
+.project-tabs__bar label {
+  font-family: var(--font-sans); font-size: .95rem; font-weight: 700;
+  padding: .75rem 1.4rem; border-radius: var(--radius);
+  border: 1px solid var(--border); color: var(--ink-soft); cursor: pointer;
+  transition: border-color .2s var(--ease-out), color .2s, background-color .2s, transform .18s var(--ease-out);
+}
+.project-tabs__bar label:hover { border-color: var(--signal); color: var(--signal-ink); transform: translateY(-1px); }
+.prose [data-project] { display: none; }
+#project-step-cv:checked ~ .reveal [data-project="cv"],
+#project-step-thermal:checked ~ .reveal [data-project="thermal"] { display: block; }
+#project-step-cv:checked ~ .project-tabs__bar label[for="project-step-cv"],
+#project-step-thermal:checked ~ .project-tabs__bar label[for="project-step-thermal"] {
+  background: var(--signal); border-color: var(--signal); color: #fff;
+}
+
 .figure-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -921,6 +975,9 @@ img, svg, object, canvas { display: block; max-width: 100%; }
   margin-top: 1.25rem;
 }
 .figure-row.single { grid-template-columns: 1fr; }
+.figure-stack { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1.25rem; }
+.figure-stack figure.fig { width: 100%; }
+.figure-stack figure.fig img { height: auto; }
 figure.fig {
   margin: 0;
   border: 1px solid var(--border);
