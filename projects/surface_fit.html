@@ -38,7 +38,7 @@
     <h1>Spectral Surface Fitting</h1>
     <p class="proj-hero__sub">
       Interpolation of 2D spectral surfaces from perovskite nanocrystal experiments using Kriging,
-      Thin Plate Splines, and Nearest Neighbour methods, with cross-validated hyperparameters.
+      Thin Plate Splines, and a Neural Network, with cross-validated hyperparameters.
     </p>
     <div class="proj-hero__tags">
       <span class="tag">Python</span><span class="tag">sklearn</span><span class="tag">RBF / TPS</span>
@@ -57,7 +57,7 @@
           Perovskite nanocrystal optical properties (emission centre, FWHM, intensity) vary continuously
           as a function of synthesis temperature and stoichiometric ratio. Sparse experimental measurements
           are interpolated across the full 2D parameter space using three methods — Thin Plate Splines (TPS),
-          Kriging, and Nearest Neighbour — with 5-fold cross-validation used to select optimal hyperparameters.
+          Kriging, and a Neural Network — with 5-fold cross-validation used to select optimal hyperparameters.
         </p>
       </div>
 
@@ -66,39 +66,127 @@
         <ul>
           <li><strong>TPS (Thin Plate Spline):</strong> RBF interpolation with a <code>phs2</code> kernel via the <code>rbf</code> library; σ optimised by K-fold CV.</li>
           <li><strong>Kriging:</strong> custom Gaussian process — Gaussian correlation model, log-likelihood estimation, L-BFGS-B optimisation of θ, BLUP predictor.</li>
-          <li><strong>Nearest Neighbour:</strong> an sklearn-based baseline for comparison.</li>
+          <li><strong>Neural Network:</strong> an sklearn <code>MLPRegressor</code>, hyperparameters (layer size, activation, α) chosen via grid search.</li>
         </ul>
       </div>
 
       <div class="reveal">
-        <h2><span class="h-index">03</span> Custom Kriging model</h2>
-        <div class="code-block"><pre><span class="kw">def</span> <span class="fn">GaussModel</span>(S, theta, X=np.array([]), p=<span class="nu">2</span>, predict=<span class="kw">False</span>):
-    <span class="cm">"""Compute the auto-correlation matrix R (n×n).
-    R[i,j] = exp( −Σₖ θₖ · |xᵢₖ − xⱼₖ|ᵖ )
-    When predict=True, also returns the correlation vector r
-    for a new point X to be interpolated.
-    """</span>
+        <h2><span class="h-index">03</span> Core</h2>
+        <div class="core-tabs">
+          <input type="radio" name="surf-step" id="surf-step-tps" class="core-tabs__radio" checked>
+          <input type="radio" name="surf-step" id="surf-step-kriging" class="core-tabs__radio">
+          <input type="radio" name="surf-step" id="surf-step-nn" class="core-tabs__radio">
+          <div class="core-tabs__bar">
+            <label for="surf-step-tps">TPS</label>
+            <label for="surf-step-kriging">Kriging</label>
+            <label for="surf-step-nn">Neural Network</label>
+          </div>
+          <div class="core-tabs__panels">
+            <div class="code-block core-tabs__panel" data-step="tps"><pre><span class="kw">from</span> rbf.interpolate <span class="kw">import</span> RBFInterpolant
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> KFold
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> r2_score
+
+kf = KFold(<span class="nu">5</span>, shuffle=<span class="kw">True</span>, random_state=<span class="nu">99</span>)
+sigma = np.linspace(<span class="nu">0</span>, <span class="nu">10</span>, <span class="nu">1000</span>)
+
+best_sigma, best_scores = [], []
+<span class="kw">for</span> col <span class="kw">in</span> columns:
+    Y = scale_outputs.fit_transform(DF[col].to_numpy().reshape((-<span class="nu">1</span>, <span class="nu">1</span>)))
+
+    scores = []
+    <span class="kw">for</span> sig <span class="kw">in</span> sigma:
+        score_avg = []
+        <span class="kw">for</span> train_index, test_index <span class="kw">in</span> kf.split(S, Y.ravel()):
+            xtrain, xtest = S[train_index], S[test_index]
+            ytrain, ytest = Y[train_index], Y[test_index]
+
+            <span class="cm"># phs2 kernel: 2nd-order polyharmonic spline (thin plate)</span>
+            interp = RBFInterpolant(xtrain, ytrain.ravel(), sigma=sig, phi=<span class="st">'phs2'</span>, order=<span class="nu">1</span>)
+            ypred = interp(xtest)
+            score_avg.append(r2_score(ytest, ypred))
+        scores.append(np.mean(score_avg))
+
+    <span class="cm"># Optimal sigma is the one that maximises mean CV R²</span>
+    best_sigma.append(sigma[np.argmax(scores)])
+    best_scores.append(np.max(scores))</pre></div>
+            <div class="code-block core-tabs__panel" data-step="kriging"><pre><span class="kw">def</span> <span class="fn">GaussModel</span>(S, theta, X=np.array([]), p=<span class="nu">2</span>, predict=<span class="kw">False</span>):
+    <span class="cm"># Auto-correlation matrix R (n×n): R[i,j] = exp( -Σ θ·|xi-xj|^p )</span>
     S_norm = (S - np.mean(S, <span class="nu">0</span>)) / np.std(S, <span class="nu">0</span>, ddof=<span class="nu">1</span>)
     n = np.size(S, <span class="nu">0</span>)
-    <span class="cm"># ... build pairwise distance vectors and correlation matrix</span>
+    <span class="cm"># ... build pairwise distance vectors 'vectors' between all point pairs</span>
+    theta_vec = npmat.repmat(theta, np.size(vectors, <span class="nu">0</span>), <span class="nu">1</span>)
     R_vec = np.exp(-np.sum((vectors ** p) * theta_vec, <span class="nu">1</span>))
     R = np.tril(R_lower) + (np.tril(R_lower, -<span class="nu">1</span>)).T
     <span class="kw">if</span> predict:
-        r = np.exp(-np.sum(h_r ** p * npmat.repmat(theta, ...), <span class="nu">1</span>))
+        h_r = S_norm - (X - np.mean(S, <span class="nu">0</span>)) / np.std(S, <span class="nu">0</span>, ddof=<span class="nu">1</span>)
+        r = np.exp(-np.sum(h_r ** p * npmat.repmat(theta, np.size(h_r, <span class="nu">0</span>), <span class="nu">1</span>), <span class="nu">1</span>))
         <span class="kw">return</span> R, r
-    <span class="kw">return</span> R</pre></div>
+    <span class="kw">return</span> R
+
+
+<span class="kw">def</span> <span class="fn">optimizer</span>(S, Y):
+    <span class="cm"># Maximise the GP log-likelihood over theta (bounded L-BFGS-B, [0.001, 20])</span>
+    k = np.size(S, <span class="nu">1</span>)
+    X0 = <span class="nu">10</span> * np.ones([<span class="nu">1</span>, k])
+
+    <span class="kw">def</span> <span class="fn">fun</span>(theta):
+        <span class="kw">return</span> -loglike(GaussModel(S, theta), Y, N=<span class="kw">True</span>)
+
+    optimum = opt.fmin_l_bfgs_b(fun, X0, approx_grad=<span class="kw">True</span>, bounds=((<span class="nu">0.001</span>, <span class="nu">20</span>),) * k,
+                                pgtol=<span class="nu">1e-5</span>, epsilon=<span class="nu">0.001</span>, maxfun=<span class="nu">1000</span>, factr=<span class="nu">1e3</span>)
+    <span class="kw">return</span> optimum[<span class="nu">0</span>]
+
+
+<span class="kw">def</span> <span class="fn">blup</span>(S, Y, X):
+    <span class="cm"># Best Linear Unbiased Predictor: fit theta, then predict each point in X</span>
+    theta = optimizer(S, Y)
+    R = GaussModel(S, theta)
+    L, mu, ss = loglike(R, Y, allparam=<span class="kw">True</span>)
+
+    y = np.zeros(np.size(X, <span class="nu">0</span>))
+    ss_y = np.copy(y)
+    <span class="kw">for</span> i <span class="kw">in</span> np.arange(np.size(X, <span class="nu">0</span>)):
+        _, r = GaussModel(S, theta, X=X[i], predict=<span class="kw">True</span>)
+        y[i], ss_y[i] = model(R, r, mu, ss, Y)
+    <span class="kw">return</span> y, ss_y</pre></div>
+            <div class="code-block core-tabs__panel" data-step="nn"><pre><span class="kw">from</span> sklearn.neural_network <span class="kw">import</span> MLPRegressor
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> GridSearchCV
+
+<span class="cm"># Hyperparameter grid: hidden units, activation, L2 penalty</span>
+tuned_parameters = [{<span class="st">'hidden_layer_sizes'</span>: np.arange(<span class="nu">3</span>, <span class="nu">7</span>, <span class="nu">1</span>),
+                     <span class="st">'activation'</span>: [<span class="st">'relu'</span>, <span class="st">'tanh'</span>, <span class="st">'logistic'</span>],
+                     <span class="st">'alpha'</span>: [<span class="nu">0</span>, <span class="nu">0.001</span>, <span class="nu">0.01</span>, <span class="nu">0.1</span>, <span class="nu">1</span>]}]
+
+clf = GridSearchCV(MLPRegressor(solver=<span class="st">'lbfgs'</span>, max_iter=<span class="nu">100000</span>, random_state=<span class="nu">99</span>),
+                    tuned_parameters, cv=<span class="nu">5</span>)
+
+<span class="kw">for</span> col <span class="kw">in</span> columns:
+    Y = scale_outputs.fit_transform(DF[col].to_numpy().reshape((-<span class="nu">1</span>, <span class="nu">1</span>)))
+    clf.fit(S, Y.ravel())
+
+    <span class="cm"># Best hidden-layer size / activation / alpha found by 5-fold CV</span>
+    activation, alpha, layers = clf.best_params_[<span class="st">'activation'</span>], clf.best_params_[<span class="st">'alpha'</span>], clf.best_params_[<span class="st">'hidden_layer_sizes'</span>]
+
+<span class="cm"># Refit at the chosen hyperparameters, predict across the dense grid</span>
+interpolator = MLPRegressor(activation=activation, alpha=alpha, hidden_layer_sizes=layers,
+                             random_state=<span class="nu">99</span>, solver=<span class="st">'lbfgs'</span>, max_iter=<span class="nu">10000</span>)
+interpolator.fit(S, Y.ravel())
+Y_pred = interpolator.predict(S_pred)
+Y_pred = scale_outputs.inverse_transform(Y_pred)</pre></div>
+          </div>
+        </div>
       </div>
 
       <div class="reveal">
         <h2><span class="h-index">04</span> Output figures</h2>
-        <div class="figure-row">
+        <div class="figure-stack">
           <figure class="fig">
             <img src="../assets/figures/PL_CsPb_surfaces_TPS.png" alt="Photoluminescence surface for the Cs:Pb system, TPS fit" loading="lazy" />
             <figcaption>Photoluminescence surface (Cs:Pb system) — TPS fit</figcaption>
           </figure>
           <figure class="fig">
-            <img src="../assets/figures/ABS_MBr_surfaces_KR.png" alt="Absorbance surface for the M:Br system, Kriging fit" loading="lazy" />
-            <figcaption>Absorbance surface (M:Br system) — Kriging fit</figcaption>
+            <img src="../assets/figures/PL_CsPb_surfaces_KR.png" alt="Photoluminescence surface for the Cs:Pb system, Kriging fit" loading="lazy" />
+            <figcaption>Photoluminescence surface (Cs:Pb system) — Kriging fit</figcaption>
           </figure>
         </div>
       </div>
@@ -136,5 +224,8 @@
 </footer>
 
 <script src="../app.js"></script>
+<!-- impeccable-live-start -->
+<script src="http://localhost:8400/live.js"></script>
+<!-- impeccable-live-end -->
 </body>
 </html>

@@ -62,18 +62,47 @@
       </div>
 
       <div class="reveal">
-        <h2><span class="h-index">02</span> Approach</h2>
-        <ul>
-          <li>Merge and clean 16 per-run CSV score files into a unified dataframe</li>
-          <li>Parse experimental metadata (binder size, target, approach, hotspots) from filenames using regex</li>
-          <li>Filter designs by in-silico success criteria: pAE interaction &lt; 10, pLDDT total &gt; 90, binder RMSD &lt; 2 Å</li>
-          <li>Compare score distributions across design dimensions via violin plots and ridge plots</li>
-        </ul>
+        <h2><span class="h-index">02</span> Pipeline</h2>
+        <div class="pipeline">
+          <span class="pipeline__step">Load</span>
+          <span class="pipeline__arrow" aria-hidden="true">→</span>
+          <span class="pipeline__step">Filter</span>
+          <span class="pipeline__arrow" aria-hidden="true">→</span>
+          <span class="pipeline__step">Plot Violin Plots</span>
+        </div>
+        <p>
+          Sixteen per-run CSV exports are first merged into a single dataframe, each row tagged with its
+          source file. Every filename is then parsed with regex to recover experimental metadata: binder
+          size, target protein, design approach, and hotspot constraints. Designs are filtered by
+          in-silico success criteria (pAE interaction &lt; 10, pLDDT total &gt; 90, binder RMSD &lt; 2 Å),
+          then compared across design dimensions via violin plots.
+        </p>
       </div>
 
       <div class="reveal">
-        <h2><span class="h-index">03</span> Filename parsing</h2>
-        <div class="code-block"><pre><span class="kw">def</span> <span class="fn">parse_from_name</span>(name: str):
+        <h2><span class="h-index">03</span> Core</h2>
+        <div class="core-tabs">
+          <input type="radio" name="score-step" id="score-step-merge" class="core-tabs__radio" checked>
+          <input type="radio" name="score-step" id="score-step-parse" class="core-tabs__radio">
+          <input type="radio" name="score-step" id="score-step-filter" class="core-tabs__radio">
+          <input type="radio" name="score-step" id="score-step-plot" class="core-tabs__radio">
+          <div class="core-tabs__bar">
+            <label for="score-step-merge">Load</label>
+            <label for="score-step-parse">Feature Engineering</label>
+            <label for="score-step-filter">Filter</label>
+            <label for="score-step-plot">Plot</label>
+          </div>
+          <div class="core-tabs__panels">
+            <div class="code-block core-tabs__panel" data-step="merge"><pre><span class="cm"># Collect all CSV files in the scores directory</span>
+csv_files = glob.glob(os.path.join(<span class="st">"./"</span>, <span class="st">"*.csv"</span>))
+
+<span class="cm"># Read and concatenate all files, tagging each row's source</span>
+df = pd.concat(
+    [pd.read_csv(f).assign(source_file=os.path.basename(f)) <span class="kw">for</span> f <span class="kw">in</span> csv_files],
+    ignore_index=<span class="kw">True</span>
+)
+df.to_csv(<span class="st">'../merged_scores.csv'</span>, index=<span class="kw">False</span>)</pre></div>
+            <div class="code-block core-tabs__panel" data-step="parse"><pre><span class="kw">def</span> <span class="fn">parse_from_name</span>(name: str):
     m_range = re.search(<span class="st">r'(\d+)to(\d+)aa'</span>, name)
     size = int(m_range.group(<span class="nu">2</span>)) <span class="kw">if</span> m_range <span class="kw">else</span> \
            int(re.search(<span class="st">r'(\d+)aa'</span>, name).group(<span class="nu">1</span>))
@@ -85,7 +114,76 @@
 
     <span class="kw">return</span> pd.Series({<span class="st">"size"</span>: size, <span class="st">"wP"</span>: <span class="st">"wP"</span> <span class="kw">in</span> name,
                        <span class="st">"target"</span>: target, <span class="st">"approach"</span>: approach,
-                       <span class="st">"hotspots"</span>: hotspots})</pre></div>
+                       <span class="st">"hotspots"</span>: hotspots})
+
+<span class="cm"># Apply across the merged dataframe, adding the new columns</span>
+df[[<span class="st">"size"</span>, <span class="st">"wP"</span>, <span class="st">"target"</span>, <span class="st">"approach"</span>, <span class="st">"hotspots"</span>]] = (
+    df[<span class="st">"source_file"</span>].apply(parse_from_name)
+)</pre></div>
+            <div class="code-block core-tabs__panel" data-step="filter"><pre>xvar, yvar = <span class="st">"pae_interaction"</span>, <span class="st">"plddt_total"</span>
+thr_x, thr_y = <span class="nu">10</span>, <span class="nu">90</span>
+
+<span class="cm"># In-silico success: every criterion must hold</span>
+mask = (
+    (df[xvar] &lt; thr_x)                          <span class="cm"># pAE interaction &lt; 10</span>
+    &amp; (df[yvar] &gt; thr_y)                        <span class="cm"># pLDDT total &gt; 90</span>
+    &amp; (df[<span class="st">"binder_aligned_rmsd"</span>] &lt; <span class="nu">2</span>)         <span class="cm"># binder RMSD &lt; 2 Å</span>
+    &amp; (df[<span class="st">"target_aligned_rmsd"</span>] &lt; <span class="nu">2</span>)         <span class="cm"># target RMSD &lt; 2 Å</span>
+)
+
+print(f<span class="st">"InSilico success: {mask.mean()*100:.3g}% ({mask.sum()} designs)"</span>)</pre></div>
+            <div class="code-block core-tabs__panel" data-step="plot"><pre>cols = [<span class="st">"size"</span>, <span class="st">"approach"</span>, <span class="st">"wP"</span>, <span class="st">"hotspots"</span>, <span class="st">"target"</span>]
+cols_label = [<span class="st">"Binder Size"</span>, <span class="st">"Design Approach"</span>, <span class="st">"Molecular Potential"</span>, <span class="st">"Hotspots"</span>, <span class="st">"Target"</span>]
+yvar = <span class="st">"plddt_binder"</span>
+thr_x, thr_y = <span class="nu">10</span>, <span class="nu">90</span>
+
+<span class="cm"># One shared palette, sized to the largest category count, keeps every panel's colors consistent</span>
+master_palette = sns.cubehelix_palette(max(df[col].nunique() <span class="kw">for</span> col <span class="kw">in</span> cols), rot=<span class="nu">0.1</span>, light=<span class="nu">0.8</span>)
+
+fig, axes = plt.subplots(<span class="nu">2</span>, <span class="nu">3</span>, figsize=(<span class="nu">6</span>, <span class="nu">4</span>))
+axes = axes.flatten()
+
+<span class="cm"># Panels 2-6: violin plot per design dimension, with mean marker + sample size</span>
+<span class="kw">for</span> i, col <span class="kw">in</span> enumerate(cols):
+    ax = axes[i + <span class="nu">1</span>]
+    palette = master_palette[:df[col].nunique()]
+
+    sns.violinplot(data=df, x=col, y=yvar, ax=ax, inner=<span class="st">"quartile"</span>,
+                   hue=col, palette=palette, legend=<span class="kw">False</span>, linewidth=<span class="nu">0.75</span>)
+
+    means = df.groupby(col)[yvar].mean()
+    <span class="kw">for</span> j, (cat, mean_val) <span class="kw">in</span> enumerate(means.items()):
+        ax.scatter([j], [mean_val], color=<span class="st">"red"</span>, s=<span class="nu">8</span>, zorder=<span class="nu">5</span>, marker=<span class="st">"D"</span>)
+
+    counts = df.groupby(col)[yvar].count()
+    <span class="kw">for</span> j, (cat, n) <span class="kw">in</span> enumerate(counts.items()):
+        ax.text(j, <span class="nu">18</span>, f<span class="st">"n={n}"</span>, ha=<span class="st">"center"</span>, va=<span class="st">"bottom"</span>, fontsize=<span class="nu">6</span>, color=<span class="st">"dimgray"</span>)
+
+    ax.set_ylim([<span class="nu">16</span>, <span class="nu">105</span>])
+    ax.set_ylabel(<span class="st">"pLDDT Binder Score"</span>)
+    ax.set_title(cols_label[i])
+
+<span class="cm"># Panel 1: principal criteria — pAE vs pLDDT, with the success threshold highlighted</span>
+ax = axes[<span class="nu">0</span>]
+xvar, yvar = <span class="st">"pae_interaction"</span>, <span class="st">"plddt_total"</span>
+
+sns.scatterplot(data=df, x=xvar, y=yvar, ax=ax, color=<span class="st">"grey"</span>, alpha=<span class="nu">0.2</span>, s=<span class="nu">5</span>)
+
+mask_rmsd = df[<span class="st">"binder_aligned_rmsd"</span>] &lt; <span class="nu">2</span>
+sns.scatterplot(data=df[mask_rmsd], x=xvar, y=yvar, ax=ax, color=palette[<span class="nu">0</span>], alpha=<span class="nu">0.2</span>, s=<span class="nu">5</span>,
+                label=f<span class="st">"RMSD ≤ 2: {mask_rmsd.mean()*100:.3g}%"</span>)
+
+mask = (df[xvar] &lt; thr_x) &amp; (df[yvar] &gt; thr_y) &amp; (df[<span class="st">"binder_aligned_rmsd"</span>] &lt; <span class="nu">2</span>) &amp; (df[<span class="st">"target_aligned_rmsd"</span>] &lt; <span class="nu">2</span>)
+sns.scatterplot(data=df[mask], x=xvar, y=yvar, ax=ax, color=master_palette[<span class="nu">1</span>], alpha=<span class="nu">0.5</span>, s=<span class="nu">10</span>,
+                label=f<span class="st">"InSilico Success: {mask.mean()*100:.3g}%"</span>)
+
+ax.axvline(thr_x, color=master_palette[<span class="nu">2</span>], linestyle=<span class="st">"--"</span>, linewidth=<span class="nu">1</span>)
+ax.axhline(thr_y, color=master_palette[<span class="nu">2</span>], linestyle=<span class="st">"--"</span>, linewidth=<span class="nu">1</span>)
+ax.set_title(<span class="st">"Principal Criteria"</span>)
+
+fig.savefig(<span class="st">"score_dist.png"</span>)</pre></div>
+          </div>
+        </div>
       </div>
 
       <div class="reveal">
@@ -94,16 +192,6 @@
           <figure class="fig">
             <img src="../assets/figures/score_dist.png" alt="Composite figure: pAE vs pLDDT scatter with success threshold, and violin plots by design dimension" loading="lazy" />
             <figcaption>Composite figure: principal scatter (pAE vs pLDDT) with success threshold, plus violin plots by design dimension</figcaption>
-          </figure>
-        </div>
-        <div class="figure-row">
-          <figure class="fig">
-            <img src="../assets/figures/ridgeplot_approach.png" alt="Ridge plot of score distributions by design approach" loading="lazy" />
-            <figcaption>Score distributions by design approach</figcaption>
-          </figure>
-          <figure class="fig">
-            <img src="../assets/figures/ridgeplot_target.png" alt="Ridge plot of score distributions by target protein" loading="lazy" />
-            <figcaption>Score distributions by target protein</figcaption>
           </figure>
         </div>
       </div>
@@ -141,5 +229,8 @@
 </footer>
 
 <script src="../app.js"></script>
+<!-- impeccable-live-start -->
+<script src="http://localhost:8400/live.js"></script>
+<!-- impeccable-live-end -->
 </body>
 </html>

@@ -54,10 +54,10 @@
       <div class="reveal">
         <h2><span class="h-index">01</span> Overview</h2>
         <p>
-          In proximity ligation assays (PLA), protein concentration is encoded in the CT value of a qPCR
-          amplification curve. This pipeline takes raw <code>.xls</code> exports from the qPCR instrument
-          and fully automates the path to calibration curves: normalisation, baseline correction,
-          CT/RFU extraction, and log-linear fitting.
+          Immuno-PCR (iPCR) links an antibody-DNA conjugate to a qPCR readout, so protein concentration
+          is encoded directly in the CT value of the amplification curve. This pipeline automates the
+          full path from a raw <code>.xls</code> instrument export to a calibration curve: normalisation,
+          baseline correction, CT/RFU extraction, and log-linear fitting.
         </p>
       </div>
 
@@ -84,30 +84,132 @@
       </div>
 
       <div class="reveal">
-        <h2><span class="h-index">03</span> Core: sigmoid model &amp; baseline correction</h2>
-        <div class="code-block"><pre><span class="kw">def</span> <span class="fn">prism_sigmoid_w_slope</span>(x, B, C, D, E):
-    <span class="cm"># 4-parameter sigmoid: slope B, lower asymptote C,</span>
-    <span class="cm"># upper asymptote D, inflection point E</span>
-    x = np.array(x, dtype=complex)
-    y = C + (D - C) / (<span class="nu">1</span> + np.float_power((E / x), B))
-    <span class="kw">return</span> np.real(y)
+        <h2><span class="h-index">03</span> Core</h2>
+                    <div class="core-tabs">
+                      <input type="radio" name="core-step" id="core-step-etl" class="core-tabs__radio" checked>
+                      <input type="radio" name="core-step" id="core-step-clean" class="core-tabs__radio">
+                      <input type="radio" name="core-step" id="core-step-fit" class="core-tabs__radio">
+                      <input type="radio" name="core-step" id="core-step-plot" class="core-tabs__radio">
+                      <div class="core-tabs__bar">
+                        <label for="core-step-etl">Load</label>
+                        <label for="core-step-clean">Feature Engineering</label>
+                        <label for="core-step-fit">CT Extraction</label>
+                        <label for="core-step-plot">Fit &amp; Plot</label>
+                      </div>
+                      <div class="core-tabs__panels">
+                        <div class="code-block core-tabs__panel" data-step="etl"><pre><span class="kw">def</span> <span class="fn">read_qcr_data</span>(excel_filename, dataSetNames, concentration_list, no_trials=<span class="nu">3</span>):
+            excel_file = pd.ExcelFile(excel_filename)
+
+            <span class="cm"># Header row 42; keep only the SYBR (x1-m1) and ROX (x4-m4) channels</span>
+            data = pd.read_excel(excel_file, <span class="st">'Raw Data'</span>, header=<span class="nu">42</span>).dropna() \
+                .drop([<span class="st">'x2-m2'</span>, <span class="st">'x3-m3'</span>], axis=<span class="nu">1</span>) \
+                .rename(columns={<span class="st">'x1-m1'</span>: <span class="st">'SYBR'</span>, <span class="st">'x4-m4'</span>: <span class="st">'ROX'</span>})
+            data = data[data[<span class="st">'ROX'</span>] &gt;= <span class="nu">7e4</span>]                       <span class="cm"># drop empty wells</span>
+            data = data.sort_values(by=[<span class="st">'Well'</span>, <span class="st">'Cycle'</span>], ignore_index=<span class="kw">True</span>)
+
+            no_cycles = data.Cycle.unique().max()
+            sample_vector = data.Well.unique()
+
+            <span class="cm"># New column: known concentration per well, repeated across its cycles</span>
+            concentration_column = []
+            <span class="kw">for</span> i, sample <span class="kw">in</span> enumerate(sample_vector):
+                vector = np.full(fill_value=concentration_list[i % len(concentration_list)], shape=(no_cycles,))
+                concentration_column.append(vector)
+            data[<span class="st">'Concentration'</span>] = np.array(concentration_column).flatten()
+
+            <span class="cm"># New column: which hyper-variable (dataset) each well belongs to</span>
+            setNames_column = []
+            <span class="kw">for</span> i <span class="kw">in</span> range(len(dataSetNames)):
+                vector = np.full(fill_value=dataSetNames[i], shape=(no_cycles * len(concentration_list) * no_trials,))
+                setNames_column.append(vector)
+            data[<span class="st">'mVariables'</span>] = np.array(setNames_column).flatten()
+
+            data.to_csv(save_filename)
+            <span class="kw">return</span> save_filename</pre></div>
+                        <div class="code-block core-tabs__panel" data-step="clean"><pre><span class="kw">def</span> <span class="fn">correct_baseline_and_normalise</span>(data):
+            xData = data[:, <span class="nu">0</span>].flatten()
+            yData = data[:, <span class="nu">1</span>].flatten()
+            popt, _ = curve_fit(prism_sigmoid_w_slope, xData, yData, p0,
+                                method=<span class="st">'trf'</span>, loss=<span class="st">'soft_l1'</span>, maxfev=<span class="nu">30000</span>)
+            y_fit = prism_sigmoid_w_slope(np.linspace(<span class="nu">1</span>, len(xData), <span class="nu">1000</span>), *popt)
+            y_corrected = yData - y_fit[<span class="nu">0</span>]   <span class="cm"># subtract lower asymptote</span>
+            y_corrected[y_corrected &lt; <span class="nu">0</span>] = <span class="nu">0</span>
+            <span class="kw">return</span> np.array([]), y_corrected, popt
 
 
-<span class="kw">def</span> <span class="fn">correct_baseline_and_normalise</span>(data):
-    xData = data[:, <span class="nu">0</span>].flatten()
-    yData = data[:, <span class="nu">1</span>].flatten()
+        <span class="kw">def</span> <span class="fn">compile_plot_data</span>(csv_filename, no_trials=<span class="nu">3</span>):
+            data = pd.read_csv(csv_filename, index_col=<span class="nu">0</span>)
 
-    p0 = [<span class="nu">1</span>, np.min(yData), np.max(yData),
-          xData[np.where(yData &gt; np.max(yData) / <span class="nu">2</span>)[<span class="nu">0</span>][<span class="nu">0</span>]]]
+            <span class="cm"># New columns to be filled in below</span>
+            data[<span class="st">'Rox Corrected'</span>] = data.SYBR / data.ROX
+            data[<span class="st">'Baseline Corrected'</span>] = <span class="nu">0.0</span>
+            data[<span class="st">'Trial'</span>] = <span class="nu">0</span>
+            data[<span class="st">'Half Maximum'</span>] = <span class="nu">0</span>
 
-    popt, _ = curve_fit(prism_sigmoid_w_slope, xData, yData, p0,
-                        method=<span class="st">'trf'</span>, loss=<span class="st">'soft_l1'</span>, maxfev=<span class="nu">30000</span>)
+            sample_vector = data.Well.unique()
+            cycle_vector = data.Cycle.unique()
 
-    y_fit = prism_sigmoid_w_slope(np.linspace(<span class="nu">1</span>, len(xData), <span class="nu">1000</span>), *popt)
-    y_corrected = yData - y_fit[<span class="nu">0</span>]   <span class="cm"># subtract lower asymptote</span>
-    y_corrected[y_corrected &lt; <span class="nu">0</span>] = <span class="nu">0</span>
-    <span class="kw">return</span> np.array([]), y_corrected, popt</pre></div>
-      </div>
+            <span class="kw">for</span> i, sample <span class="kw">in</span> enumerate(sample_vector):
+                well = data[data[<span class="st">'Well'</span>] == sample]
+                _, y_corrected, _ = correct_baseline_and_normalise(well[[<span class="st">'Cycle'</span>, <span class="st">'Rox Corrected'</span>]].to_numpy())
+                data.loc[well.index, <span class="st">'Baseline Corrected'</span>] = y_corrected
+                data.loc[well.index, <span class="st">'Trial'</span>] = np.floor((sample - sample_vector[<span class="nu">0</span>]) / <span class="nu">12</span>) % no_trials + <span class="nu">1</span>
+                data.loc[well.index, <span class="st">'Half Maximum'</span>] = cycle_vector[np.where(y_corrected &gt; np.max(y_corrected) / <span class="nu">2</span>)[<span class="nu">0</span>][<span class="nu">0</span>]]
+
+            data.to_csv(csv_filename)
+            <span class="kw">return</span> data</pre></div>
+                        <div class="code-block core-tabs__panel" data-step="fit"><pre><span class="kw">def</span> <span class="fn">prism_sigmoid_w_slope</span>(x, B, C, D, E):
+            x = np.array(x, dtype=complex)
+            y = C + (D - C) / (<span class="nu">1</span> + np.float_power((E / x), B))
+            <span class="kw">return</span> np.real(y)
+
+        <span class="kw">def</span> <span class="fn">inverse_prism_sigmoid_slope</span>(y, B, C, D, E):
+            y = np.array(y, dtype=complex)
+            bottom_term = np.float_power(((D - C) / (y - C)) - <span class="nu">1</span>, <span class="nu">1</span> / B)
+            x = E / bottom_term
+            <span class="kw">return</span> np.real(x)
+
+        <span class="cm"># Sweep every hyper-variable × concentration × threshold × replicate</span>
+        <span class="kw">for</span> mvar <span class="kw">in</span> mVar_vector:
+            <span class="kw">for</span> conc, label <span class="kw">in</span> zip(conc_v_no_ctl, conc_label_list[:-<span class="nu">2</span>]):
+                <span class="kw">for</span> thresh <span class="kw">in</span> extract_thresh:
+                    <span class="kw">for</span> trial <span class="kw">in</span> np.arange(<span class="nu">0</span>, no_trials, <span class="nu">1</span>):
+                        value_df = data[(data.mVariables == mvar) &amp; (data[<span class="st">'Concentration'</span>] == conc)
+                                        &amp; (data[<span class="st">'Trial'</span>] == trial + <span class="nu">1</span>)]
+                        blank_df = data[(data.mVariables == mvar) &amp; (data[<span class="st">'Conc Label'</span>] == <span class="st">'Blank'</span>)
+                                        &amp; (data[<span class="st">'Trial'</span>] == trial + <span class="nu">1</span>)]
+
+                        _, _, popt = correct_baseline_and_normalise(value_df[[<span class="st">'Cycle'</span>, <span class="st">'Baseline Corrected'</span>]].to_numpy())
+                        _, _, b_popt = correct_baseline_and_normalise(blank_df[[<span class="st">'Cycle'</span>, <span class="st">'Baseline Corrected'</span>]].to_numpy())
+
+                        <span class="cm"># Invert the fitted sigmoid at a fixed RFU threshold to recover a CT value</span>
+                        value = no_cycles - inverse_prism_sigmoid_slope(thresh, *popt)
+                        blank = no_cycles - inverse_prism_sigmoid_slope(thresh, *b_popt)
+                        cal_CT_data.append([mvar, conc, label, trial + <span class="nu">1</span>, thresh, value - blank])</pre></div>
+                        <div class="code-block core-tabs__panel" data-step="plot"><pre>fig, axis = plt.subplots(<span class="nu">1</span>, <span class="nu">1</span>, figsize=(<span class="nu">8</span>, <span class="nu">6</span>), layout=<span class="st">'tight'</span>)
+
+        <span class="cm"># Replicate means, with error bars</span>
+        axis.scatter(conc_vector[<span class="nu">1</span>:], mean[<span class="nu">1</span>:], s=<span class="nu">20</span>)
+        axis.errorbar(conc_vector[<span class="nu">1</span>:], mean[<span class="nu">1</span>:], yerr=std[<span class="nu">1</span>:], fmt=<span class="st">'none'</span>)
+
+        <span class="cm"># Fit iPCR calibration curve</span>
+        popt, param_cv = curve_fit(f=sigmoid, xdata=conc_vector, ydata=mean, sigma=std,
+                                   p0=p0, bounds=(<span class="nu">0</span>, <span class="nu">1e6</span>), maxfev=<span class="nu">30000</span>, method=<span class="st">'trf'</span>, loss=<span class="st">'soft_l1'</span>)
+        fit_y = sigmoid(fit_x, *popt)
+        axis.plot(fit_x, fit_y)
+
+        <span class="cm"># 95% CI band: t-distribution critical value × parameter SE, propagated through the fit</span>
+        coeff_se = np.sqrt(np.diag(param_cv)) / np.sqrt(len(conc_vector) * no_trials - <span class="nu">5</span>)
+        t_crit = student.t.ppf(q=<span class="nu">1</span> - <span class="nu">0.05</span> / <span class="nu">2</span>, df=len(conc_vector) * no_trials - <span class="nu">4</span>)
+        upper_bound = sigmoid(fit_x, *(popt + t_crit * coeff_se))
+        lower_bound = sigmoid(fit_x, *(popt - t_crit * coeff_se))
+        axis.fill_between(fit_x, upper_bound, lower_bound, alpha=<span class="nu">0.15</span>)
+
+        axis.set_xscale(<span class="st">'log'</span>)
+        fig.savefig(f<span class="st">'{exp}_{protein}_{modification}_single_cal.png'</span>)</pre></div>
+                      </div>
+                    </div>
+                  </div>
 
       <div class="reveal">
         <h2><span class="h-index">04</span> Output figures</h2>
@@ -156,5 +258,8 @@
 </footer>
 
 <script src="../app.js"></script>
+<!-- impeccable-live-start -->
+<script src="http://localhost:8400/live.js"></script>
+<!-- impeccable-live-end -->
 </body>
 </html>
