@@ -686,6 +686,72 @@ img, svg, object, canvas { display: block; max-width: 100%; }
 .edu__field { color: var(--ink-soft); margin-top: .25rem; font-size: .94rem; }
 .edu__meta { margin-top: .7rem; font-family: var(--font-mono); font-size: .78rem; color: var(--ink-mute); }
 
+.edu-subhead {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  margin: 0 0 1.1rem;
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.edu-subhead::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.edu-subhead--gap { margin-top: clamp(1.75rem, 3.5vw, 2.75rem); }
+
+.certs--card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.6rem;
+  box-shadow: var(--shadow-sm);
+}
+.certs--card > * + * { margin-top: 1.1rem; }
+.certs__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  align-items: start;
+}
+.certs__title { font-size: clamp(1.25rem, 1rem + 1.1vw, 1.6rem); font-weight: 800; letter-spacing: -0.02em; margin: 0; color: var(--ink); text-wrap: balance; }
+.certs__by { margin: .3rem 0 0; color: var(--ink-soft); font-size: .95rem; }
+.certs__facts { display: flex; gap: 1.6rem; margin: 0; }
+.certs__facts dt { font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-mute); }
+.certs__facts dd { margin: .15rem 0 0; font-weight: 600; font-size: .9rem; color: var(--ink); }
+.certs__tags { display: flex; flex-wrap: wrap; gap: .45rem; list-style: none; padding: 0; }
+.certs__tags li {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  font-weight: 500;
+  padding: .22rem .6rem;
+  border-radius: 5px;
+  background: rgba(5, 125, 205, .09);
+  color: var(--signal-ink);
+}
+.certs__verify {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-family: var(--font-mono);
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--signal-ink);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--signal-ink), transparent 60%);
+  padding-bottom: 1px;
+  width: fit-content;
+  transition: border-color .18s var(--ease-out);
+}
+.certs__verify:hover { border-color: var(--signal-ink); }
+
 /* =========================== publications ============================== */
 
 .pub {
